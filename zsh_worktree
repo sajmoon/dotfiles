@@ -52,20 +52,20 @@
 #   wt get <TAB>          → local and origin branch names
 # =============================================================================
 
-_wt_main() {
+__wt_main() {
   git worktree list 2>/dev/null | awk 'NR==1 {print $1}'
 }
 
-_wt_root() {
+__wt_root() {
   git rev-parse --show-toplevel 2>/dev/null
 }
 
-_wt_default_branch() {
+__wt_default_branch() {
   git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||' || echo main
 }
 
 # Path of the worktree that has branch $1 checked out, if any.
-_wt_branch_worktree() {
+__wt_branch_worktree() {
   local branch="$1" wt_path="" line
   while IFS= read -r line; do
     case "$line" in
@@ -77,7 +77,7 @@ _wt_branch_worktree() {
 }
 
 # Fast-forward the current worktree onto origin/<branch>, or report divergence.
-_wt_sync() {
+__wt_sync() {
   local branch="$1" force="$2"
   local head_sha remote_sha base
   head_sha=$(git rev-parse HEAD) || return 1
@@ -100,7 +100,7 @@ _wt_sync() {
 
 # Age in whole days since the worktree was last touched: the newer of its
 # last commit and the newest file mtime in the tree (.git excluded).
-_wt_age_days() {
+__wt_age_days() {
   local dir="$1" commit_ts file_ts newest
   commit_ts=$(git -C "$dir" log -1 --format=%ct 2>/dev/null)
   file_ts=$(find "$dir" -name .git -prune -o -type f -printf '%T@\n' 2>/dev/null \
@@ -113,7 +113,7 @@ _wt_age_days() {
 # True if a running process has its cwd inside $1 — someone is standing in
 # this worktree right now. Linux only; elsewhere the glob is empty and no
 # worktree is ever reported as in use.
-_wt_in_use() {
+__wt_in_use() {
   local dir="$1" link cwd
   for link in /proc/[0-9]*/cwd(N); do
     cwd=$(readlink "$link" 2>/dev/null) || continue
@@ -135,7 +135,7 @@ wt() {
     new)
       local name="${2:-tmp-$(date +%Y%m%d%H%M%S)}"
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       local dir="$main/.worktrees/$name"
 
       git worktree add -b "$name" "$dir" || return 1
@@ -160,7 +160,7 @@ wt() {
       fi
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
 
       # Refresh the remote-tracking ref. Not fatal: the branch may be local-only.
       git fetch --quiet origin "+refs/heads/${branch}:refs/remotes/origin/${branch}" 2>/dev/null
@@ -176,7 +176,7 @@ wt() {
 
       # One worktree per branch: reuse the existing one, wherever it is.
       local dir
-      dir=$(_wt_branch_worktree "$branch")
+      dir=$(__wt_branch_worktree "$branch")
       if [[ -z "$dir" ]]; then
         dir="$main/.worktrees/${branch//\//-}"
         if [[ -e "$dir" ]]; then
@@ -194,7 +194,7 @@ wt() {
 
       cd "$dir" || return 1
       echo "→ $dir"
-      (( has_remote )) && _wt_sync "$branch" "$force"
+      (( has_remote )) && __wt_sync "$branch" "$force"
       ;;
 
     go)
@@ -205,7 +205,7 @@ wt() {
       fi
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       local wt_dir="$main/.worktrees/$name"
       # Accept a branch name too: wt get flattens slashes to dashes.
       [[ ! -d "$wt_dir" ]] && wt_dir="$main/.worktrees/${name//\//-}"
@@ -224,7 +224,7 @@ wt() {
 
     root)
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       cd "$main"
       ;;
 
@@ -244,7 +244,7 @@ wt() {
       fi
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
 
       # Resolve arg → worktree path: try as path, then .worktrees/$arg, then basename match
       local target=""
@@ -298,9 +298,9 @@ wt() {
       done
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       local root
-      root=$(_wt_root)
+      root=$(__wt_root)
 
       if [[ "$root" != "$main/.worktrees/"* ]]; then
         echo "wt: not inside a worktree (use 'wt rm <name>' from root)"
@@ -340,7 +340,7 @@ wt() {
       : ${risky_days:=$(( days + 7 ))}
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       git -C "$main" worktree prune
 
       local -a dirs doomed
@@ -355,7 +355,7 @@ wt() {
       for dir in "${dirs[@]}"; do
         git -C "$dir" rev-parse --is-inside-work-tree &>/dev/null || continue
         name="${dir:t}"
-        age=$(_wt_age_days "$dir")
+        age=$(__wt_age_days "$dir")
 
         dirty=0
         [[ -n "$(git -C "$dir" status --porcelain)" ]] && dirty=1
@@ -374,7 +374,7 @@ wt() {
         fi
 
         limit=$(( dirty || unpushed ? risky_days : days ))
-        if _wt_in_use "$dir"; then
+        if __wt_in_use "$dir"; then
           action="keep (in use)"
         elif (( age >= limit )); then
           action="REMOVE"
@@ -416,9 +416,9 @@ wt() {
       fi
 
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       local root
-      root=$(_wt_root)
+      root=$(__wt_root)
 
       if [[ "$root" != "$main" ]]; then
         echo "wt: must be run from the main worktree"
@@ -446,9 +446,9 @@ wt() {
 
     send)
       local main
-      main=$(_wt_main) || { echo "wt: not inside a git repository"; return 1 }
+      main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       local root
-      root=$(_wt_root)
+      root=$(__wt_root)
 
       if [[ "$root" == "$main/.worktrees/"* ]]; then
         # FROM WORKTREE → root
@@ -472,7 +472,7 @@ wt() {
         local name="${2:-$branch}"
         local wt_dir="$main/.worktrees/$name"
         local default_branch
-        default_branch=$(_wt_default_branch)
+        default_branch=$(__wt_default_branch)
 
         git checkout "$default_branch" || return 1
         git worktree add "$wt_dir" "$branch" || return 1
@@ -505,24 +505,24 @@ wt() {
 # `claude` / `codex` as usual.
 
 # Print the main worktree root, only when cwd is inside a linked worktree.
-_wt_linked_main() {
+__wt_linked_main() {
   local main top
-  main=$(_wt_main)
-  top=$(_wt_root)
+  main=$(__wt_main)
+  top=$(__wt_root)
   [[ -n "$main" && -n "$top" && "$main" != "$top" ]] && echo "$main"
 }
 
 claude() {
   local -a extra
   local main
-  main=$(_wt_linked_main) && extra=(--add-dir "$main")
+  main=$(__wt_linked_main) && extra=(--add-dir "$main")
   command claude "${extra[@]}" "$@"
 }
 
 codex() {
   local -a extra
   local main
-  main=$(_wt_linked_main) && extra=(--add-dir "$main")
+  main=$(__wt_linked_main) && extra=(--add-dir "$main")
   command codex "${extra[@]}" "$@"
 }
 
@@ -553,7 +553,7 @@ _wt() {
     args)
       if [[ $words[2] == go || $words[2] == rm || $words[2] == take ]]; then
         local main
-        main=$(_wt_main 2>/dev/null) || return
+        main=$(__wt_main 2>/dev/null) || return
         local dir="$main/.worktrees"
         [[ -d "$dir" ]] && _values 'worktree' "$dir"/*(N:t)
       elif [[ $words[2] == get ]]; then
