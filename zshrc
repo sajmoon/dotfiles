@@ -1,19 +1,5 @@
 # zshrc — managed by rcm (~/.zshrc -> ~/.dotfiles/zshrc)
 
-# ── Auto-start tmux ────────────────────────────────────────────────
-# Attach to a shared "main" session (create it if absent) whenever we
-# open an interactive shell that isn't already inside tmux. `exec`
-# replaces this shell so detaching/exiting tmux closes the terminal.
-# Guards: skip non-interactive shells, nested tmux, and editor/VS Code
-# integrated terminals so they don't get hijacked.
-if command -v tmux >/dev/null 2>&1 \
-   && [[ -o interactive ]] \
-   && [[ -z "$TMUX" ]] \
-   && [[ "$TERM_PROGRAM" != "vscode" ]] \
-   && [[ -z "$INSIDE_EMACS" ]]; then
-  exec tmux new-session -A -s main
-fi
-
 # Path to your Oh My Zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 

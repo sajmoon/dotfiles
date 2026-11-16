@@ -4,8 +4,6 @@ shell:
   program: /usr/local/bin/fish
   args:
     - -l
-    - -C
-    - "tmux attach || tmux"
 
 alt_send_esc: false
 font:
