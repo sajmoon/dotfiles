@@ -58,6 +58,8 @@
       "Bash(bunx tsc:*)",
       "Bash(bun x tsc:*)",
       "Bash(npx tsc:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git -C * push --force-with-lease:*)",
       "mcp__claude_ai_Linear__get_issue",
       "mcp__claude_ai_Linear__list_issues",
       "mcp__claude_ai_Linear__get_project",
@@ -65,9 +67,13 @@
     ],
     "defaultMode": "auto"
   },
-  "effortLevel": "xhigh",
+  "worktree": {
+    "baseRef": "fresh"
+  },
+  "effortLevel": "medium",
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
+  "verbose": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true
 }
