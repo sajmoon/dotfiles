@@ -3,8 +3,9 @@ onboarding = false
 
 [theme]
 # Matches the TokyoNight scheme in alacritty.yml.
-name = "tokyo-night"
+name = "nord"
 
+auto_switch = false
 [ui]
 agent_panel_sort = "priority"
 
@@ -22,3 +23,6 @@ switch_tab = "prefix+alt+1..9"
 # to mirror the `wt new` / `wt go` / `wt rm` trio in zsh_worktree.
 open_worktree = "prefix+shift+o"
 remove_worktree = "prefix+shift+m"
+
+[ui.toast]
+delivery = "system"
