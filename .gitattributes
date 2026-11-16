@@ -1,4 +1,4 @@
-# Claude Code writes session-local state (the /model choice, autoMode) into
+# Claude Code and herdr write machine-local state (/model, autoMode, herdr hooks) into
 # settings.json through the ~/.claude symlink; strip it on stage so it
 # can never be committed. Filter defined in gitconfig.
 claude/settings.json filter=claude-settings
