@@ -44,10 +44,16 @@ Record it even when the user's answer seemed obvious; obvious-to-them is where
 things get missed. If you make a call yourself because it's routine, that goes
 in the ledger too, marked as your assumption.
 
+**How it gets verified is itself a fork.** For each behaviour that lands in the
+spec, ask what proves it works — a test, a command with expected output, an
+observable change. If the user hasn't got a view, propose one and ledger it as
+your assumption. Don't leave this until the spec-writing phase; by then you're
+inventing checks instead of eliciting them.
+
 Stop when the next question would only be probing nice-to-haves rather than
 changing the spec. Say that you're stopping and why.
 
-## 4. Verify
+## 4. Sign-off
 
 Replay before writing anything:
 
@@ -67,11 +73,30 @@ Per slice:
 - **Scope** — what it covers
 - **Out of scope** — what it explicitly does not, especially anything another
   slice owns
-- **Acceptance** — how you know it's done
+- **Verification** — the concrete check that proves it works: the test to
+  write, the command to run and what it should output, the behaviour to
+  observe. Not "works correctly" — something someone else could execute and get
+  an unambiguous pass or fail.
 - **Depends on** — other slices, or nothing
+
+If you can't state a verification, the slice is underspecified. Don't paper
+over it with a vague acceptance line — go back and ask.
 
 Order slices so each is buildable when its dependencies land. Keep the ledger
 attached to the spec; it's the record of why, and it's what makes the spec
 reviewable.
+
+## 6. Coverage check
+
+Before handing over, check the spec against itself:
+
+- every slice has an executable verification
+- the slices together actually satisfy the goal from step 2 — nothing needed
+  for "done" falls between them
+- every ledger decision shows up somewhere in the spec
+- no two slices claim the same scope
+
+Report gaps plainly rather than quietly filling them. A gap is usually a
+question you didn't ask.
 
 Stop here. Implementation is a separate ask.
