@@ -48,11 +48,12 @@
   clean = git-lfs clean %f
   smudge = git-lfs smudge %f
 
-# Strips the machine/session-local model pin that Claude Code writes into
-# the dotfiles repo's claude/settings.json (see its .gitattributes).
+# Strips machine-local state from the dotfiles repo's claude/settings.json
+# (see its .gitattributes): the model pin Claude Code writes, and autoMode,
+# whose environment notes name private projects.
 [filter "claude-settings"]
   required = true
-  clean = jq 'del(.model)'
+  clean = jq 'del(.model, .autoMode)'
   smudge = cat
 [difftool]
   tool = nvimdiff
