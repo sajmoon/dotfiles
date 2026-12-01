@@ -8,3 +8,4 @@
 - Be extremely concise. Sacrifice grammar for the sake of concision. Use ASD-STE100 Simplified Technical English.
 - This computer is not a powerhouse. Please don't run the complete test suite on it. Run selected test, and ci will run the rest. This only applies to test suites, compiler and linters should run locally first.
 - Trial: when a change is ready for review, suggest the `walkthrough` or `visual-explainer` skill to help me review it faster and with more confidence.
+- Agents can write notes in the repo. Do not duplicate a note: point to the existing note, do not copy it.
