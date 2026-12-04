@@ -2,3 +2,7 @@
 # settings.json through the ~/.claude symlink; strip it on stage so it
 # can never be committed. Filter defined in gitconfig.
 claude/settings.json filter=claude-settings
+
+# Pi records changelog and transcript display state in its otherwise portable
+# settings file. Keep those machine-local values out of commits.
+pi/agent/settings.json filter=pi-settings

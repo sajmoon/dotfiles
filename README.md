@@ -29,9 +29,9 @@ linked; after that a plain `rcup` works.
 ## Agent instruction files
 
 - `GLOBAL_AGENTS.md` — instructions for ALL projects. Reaches each harness
-  three ways: `~/.claude/CLAUDE.md` via the `claude/CLAUDE.md` symlink, and
-  `~/.codex/AGENTS.md` + `~/.config/opencode/AGENTS.md` via `hooks/post-up`
-  (which rcup runs automatically).
+  through `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
+  `~/.config/opencode/AGENTS.md`, and `~/.pi/agent/AGENTS.md`. The latter
+  three links are maintained by `hooks/post-up`, which rcup runs automatically.
 - `AGENTS.md` — instructions for this repo only; `.claude/CLAUDE.md` symlinks
   to it so Claude Code reads it too.
 - Gotcha: rcm's `EXCLUDES` matches basenames, so excluding the top-level
@@ -43,8 +43,8 @@ linked; after that a plain `rcup` works.
 Skills are `<name>/SKILL.md` directories, and they live in one of two trees
 depending on which harnesses can actually run them:
 
-- `agents/skills/` — shared. Claude Code, Codex, and opencode all pick these
-  up. Add one, run `rcup`, done. Keep them free of harness-specific tools.
+- `agents/skills/` — shared. Pi, Claude Code, Codex, and opencode all pick
+  these up. Add one, run `rcup`, done. Keep them free of harness-specific tools.
 - `claude/skills/` — Claude Code only, for skills that lean on its built-ins
   (`/code-review`, `/simplify`, the `Skill` tool, `run_in_background`).
 
@@ -56,6 +56,12 @@ is in `EXCLUDES` to keep rcup from file-linking it first. Claude Code reads
 only `~/.claude/skills` and does follow symlinked files, so the hook mirrors
 the shared tree in file by file, leaving room for the Claude-only skills rcup
  links into the same directory.
+
+## Pi
+
+Pi user configuration lives under `pi/agent/` and is linked into
+`~/.pi/agent/`. Authentication, sessions, downloaded binaries, and extensions
+installed by other tools remain machine-local and are not tracked here.
 
 ## OpenCode agents
 

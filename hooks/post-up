@@ -4,9 +4,10 @@
 # harness-global instruction files here instead.
 set -e
 
-mkdir -p "$HOME/.codex" "$HOME/.config/opencode"
+mkdir -p "$HOME/.codex" "$HOME/.config/opencode" "$HOME/.pi/agent"
 ln -sf "$HOME/.dotfiles/GLOBAL_AGENTS.md" "$HOME/.codex/AGENTS.md"
 ln -sf "$HOME/.dotfiles/GLOBAL_AGENTS.md" "$HOME/.config/opencode/AGENTS.md"
+ln -sf "$HOME/.dotfiles/GLOBAL_AGENTS.md" "$HOME/.pi/agent/AGENTS.md"
 
 skills="$HOME/.dotfiles/agents/skills"
 agents_skills="$HOME/.agents/skills"

@@ -56,6 +56,12 @@
   required = true
   clean = jq 'del(.model, .autoMode) | if .hooks then .hooks |= (map_values(map(.hooks |= map(select(.command | test(\"/herdr-[^/]*\\\\.sh\") | not))) | map(select(.hooks | length > 0))) | with_entries(select(.value | length > 0))) | if .hooks == {} then del(.hooks) else . end else . end'
   smudge = cat
+
+# Pi writes machine-local changelog and transcript display state.
+[filter "pi-settings"]
+  required = true
+  clean = jq 'del(.lastChangelogVersion, .hideThinkingBlock)'
+  smudge = cat
 [difftool]
   tool = nvimdiff
 [merge]
