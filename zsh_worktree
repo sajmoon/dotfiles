@@ -579,10 +579,22 @@ __wt_linked_main() {
   [[ -n "$main" && -n "$top" && "$main" != "$top" ]] && echo "$main"
 }
 
+# Claude Code parses options given before a subcommand as top-level options, so
+# `claude --add-dir X mcp add --transport …` fails. Only add --add-dir when
+# starting a session. Refresh from the "Commands:" section of `claude --help`.
+# (Codex needs no such list: it accepts --add-dir before any subcommand.)
+__wt_claude_subcommands=(
+  accept-program agents attach auth auto-mode doctor gateway help import
+  install kill logs mcp plugin plugins purge respawn rm setup-token stop
+  ultrareview update upgrade
+)
+
 claude() {
   local -a extra
   local main
-  main=$(__wt_linked_main) && extra=(--add-dir "$main")
+  if (( ! ${__wt_claude_subcommands[(Ie)$1]} )); then
+    main=$(__wt_linked_main) && extra=(--add-dir "$main")
+  fi
   command claude "${extra[@]}" "$@"
 }
 
