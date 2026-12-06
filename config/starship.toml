@@ -20,6 +20,10 @@ $character"""
 
 add_newline = true
 
+# Max ms to scan the cwd for project files (default 30). Cold WSL cache in ~
+# exceeds 30 ms on the first prompt. Scan stops at the limit; no long freeze.
+scan_timeout = 100
+
 [character]
 success_symbol = "[❯](bold green)"
 error_symbol = "[❯](bold red)"
