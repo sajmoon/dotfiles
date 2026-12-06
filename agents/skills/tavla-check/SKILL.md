@@ -6,7 +6,7 @@ argument-hint: "[project slug(s) to limit to]"
 
 # Tavla check
 
-Find what humans changed in Tavla since the last check, and handle it. Tavla's own agent rules (sent on connect) still apply; this skill only adds the loop.
+Find what humans changed in Tavla since the last check, and handle it. Tavla's own agent rules (sent on connect) still apply and win over this skill (statuses may change: use the names the server gives); this skill only adds the loop.
 
 ## 1. Window
 
@@ -19,7 +19,7 @@ Find what humans changed in Tavla since the last check, and handle it. Tavla's o
 `list_tickets` with `changed_since`, open statuses only (not done, dropped), all pages. If arguments name projects, limit to them.
 
 Relevant:
-- **Human wrote last**: the last change or last comment is by a human (`updated_by.kind` or `last_comment.by.kind` is `user`). Skip tickets where an agent wrote last and that wait for a human (`needs_input`, `review`).
+- **Human wrote last**: the last change or last comment is by a human (`updated_by.kind` or `last_comment.by.kind` is `user`). Skip tickets where an agent wrote last and that wait for a human (`needs_human`).
 - **Ready, nobody holds it**: also call `list_tickets` with status `ready` and delegate `none` or `me` (no `changed_since`). An agent may have set it ready on a human's word.
 
 Skip tickets another live session holds (`delegate` set, not stale), unless it is your own. Skip priority `low` unless a human's comment asks for it.
@@ -39,10 +39,10 @@ For each relevant ticket:
 Code work runs unattended: nobody watches the run. A `ready` ticket with no open questions is an order: fix the problem or build the feature, end to end (worktree, tests, PR). Ask only what blocks you; do not ask for confirmation.
 
 Decide per ticket:
-- **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `review` with a comment: what changed, PR link.
-- **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_input`.
+- **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `needs_human` with a comment: what changed, PR link.
+- **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_human`.
 - **Only information, nothing to do** → no write. Do not comment just to say "seen".
-- Status `idea` or `draft`: only a human moves it on. You may refine text or ask; do not start work unless the human's comment says so.
+- Status `draft`: only a human moves it on. You may refine text or ask; do not start work unless the human's comment says so.
 
 Respect project rules and repo `CLAUDE.md`/`AGENTS.md` (tests, commit rules, no deploy unless allowed). Leave nothing you hold `in_progress` when the run ends.
 
