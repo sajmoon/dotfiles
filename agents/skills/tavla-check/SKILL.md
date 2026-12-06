@@ -1,0 +1,50 @@
+---
+name: tavla-check
+description: Check Tavla for tickets a human changed since the last check, and act on them - work, delegate to subagents, or ask back. Safety net for missed webhooks; run on a schedule (every 30 min to 2 h) or when asked "anything new in Tavla?". Triggers on "tavla check", "check tavla", "anything new in tavla".
+argument-hint: "[project slug(s) to limit to]"
+---
+
+# Tavla check
+
+Find what humans changed in Tavla since the last check, and handle it. Tavla's own agent rules (sent on connect) still apply; this skill only adds the loop.
+
+## 1. Window
+
+- State file: `~/.local/state/tavla-check/last-check` (one ISO time). Missing → use 24 h ago.
+- Query from **last check minus 5 minutes** (overlap; taking a ticket stops double work).
+- Note the start time of this run now; save it at the end.
+
+## 2. Find relevant tickets
+
+`list_tickets` with `changed_since`, open statuses only (not done, dropped), all pages. If arguments name projects, limit to them.
+
+Relevant:
+- **Human wrote last**: the last change or last comment is by a human (`updated_by.kind` or `last_comment.by.kind` is `user`). Skip tickets where an agent wrote last and that wait for a human (`needs_input`, `review`).
+- **Ready, nobody holds it**: also call `list_tickets` with status `ready` and delegate `none` or `me` (no `changed_since`). An agent may have set it ready on a human's word.
+
+Skip tickets another live session holds (`delegate` set, not stale), unless it is your own. Skip priority `low` unless a human's comment asks for it.
+
+**Limit: at most 3 tickets per run.** Order: human wrote last first, then ready; inside each, priority high before normal, then oldest change first. Leave the rest for the next run and name them in the report.
+
+Nothing relevant → go to step 5.
+
+## 3. Read before acting
+
+For each relevant ticket:
+- `get_ticket` (timeline: read what the human wrote since the agent's last comment).
+- `get_project` once per project: the context doc says where the code is and its hard rules. Follow it.
+
+## 4. Act
+
+Decide per ticket:
+- **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `review` with a comment: what changed, PR link.
+- **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_input`.
+- **Only information, nothing to do** → no write. Do not comment just to say "seen".
+- Status `idea` or `draft`: only a human moves it on. You may refine text or ask; do not start work unless the human's comment says so.
+
+Respect project rules and repo `CLAUDE.md`/`AGENTS.md` (tests, commit rules, no deploy unless allowed). Leave nothing you hold `in_progress` when the run ends.
+
+## 5. Finish
+
+- Save the run's start time to the state file (`mkdir -p` the folder). **If tickets were left over** because of the limit, save instead the `updated_at` of the oldest left-over "human wrote last" ticket, so the next run still finds it.
+- Report in 3–6 lines: tickets seen, what you did per ticket (title + new status), tickets left for the next run (over the limit), anything that failed. If nothing: "Tavla: nothing new since <time>."
