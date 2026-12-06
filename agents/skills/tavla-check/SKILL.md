@@ -36,6 +36,8 @@ For each relevant ticket:
 
 ## 4. Act
 
+Code work runs unattended: nobody watches the run. A `ready` ticket with no open questions is an order: fix the problem or build the feature, end to end (worktree, tests, PR). Ask only what blocks you; do not ask for confirmation.
+
 Decide per ticket:
 - **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `review` with a comment: what changed, PR link.
 - **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_input`.
