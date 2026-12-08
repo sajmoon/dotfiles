@@ -8,6 +8,15 @@ argument-hint: "[project slug(s) to limit to]"
 
 Find what humans changed in Tavla since the last check, and handle it. Tavla's own agent rules (sent on connect) still apply and win over this skill (statuses may change: use the names the server gives); this skill only adds the loop.
 
+## Nobody is at this terminal
+
+This skill runs in a loop. No human reads the terminal. **All communication goes through Tavla**:
+- A question, a decision to make, a proposal, a risk, a follow-up ("merge now?", "deploy?", "which layout?") → a comment on the ticket it belongs to, status `needs_human`. Each question stands alone (name tickets with title, not only #id).
+- No ticket fits (repo-wide, process, a new idea) → create a `draft` ticket on the board of the thing most affected, and ask there.
+- Blocked by a tool permission or an error you cannot fix → comment on the ticket what you tried and what you need, status `needs_human`.
+- Subagent results (PR, CI, gaps, its questions) → make sure they are on the ticket. A subagent's open questions go to Tavla, not to the terminal.
+- Answers come back as human comments in Tavla; the next run picks them up. Never wait for a reply in the terminal and never end a run with questions to the terminal.
+
 ## 1. Window
 
 - State file: `~/.local/state/tavla-check/last-check` (one ISO time). Missing → use 24 h ago.
@@ -40,6 +49,7 @@ Code work runs unattended: nobody watches the run. A `ready` ticket with no open
 
 Decide per ticket:
 - **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `needs_human` with a comment: what changed, PR link.
+- **Merged and deployed** (or merged, where the project does not deploy) → status `done` with an activity line (PR, version). Do not leave finished work in `needs_human`; that status means a human must act.
 - **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_human`.
 - **Only information, nothing to do** → no write. Do not comment just to say "seen".
 - Status `draft`: only a human moves it on. You may refine text or ask; do not start work unless the human's comment says so.
@@ -49,4 +59,4 @@ Respect project rules and repo `CLAUDE.md`/`AGENTS.md` (tests, commit rules, no 
 ## 5. Finish
 
 - Save the run's start time to the state file (`mkdir -p` the folder). **If tickets were left over** because of the limit, save instead the `updated_at` of the oldest left-over "human wrote last" ticket, so the next run still finds it.
-- Report in 3–6 lines: tickets seen, what you did per ticket (title + new status), tickets left for the next run (over the limit), anything that failed. If nothing: "Tavla: nothing new since <time>."
+- Terminal output is a log, not a conversation: 3–6 lines, tickets seen, what you did per ticket (title + new status), tickets left for the next run (over the limit), anything that failed. No questions (they are in Tavla). If nothing: "Tavla: nothing new since <time>."
