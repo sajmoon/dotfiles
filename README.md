@@ -14,6 +14,18 @@ RCRC=$HOME/.dotfiles/rcrc rcup
 The `RCRC=` prefix is only needed on the first run, before `~/.rcrc` itself is
 linked; after that a plain `rcup` works.
 
+### Requirements
+
+- **git 2.54 or newer.** `gitconfig` defines a global pre-commit hook in config
+  (`[hook "gitleaks"]`), which git added in 2.54. Older git ignores it without
+  a warning, so commits are not scanned. On Ubuntu, the distro git is too old:
+  `sudo add-apt-repository ppa:git-core/ppa && sudo apt install git`.
+- **[gitleaks](https://github.com/gitleaks/gitleaks)** (release binary into
+  `~/.local/bin`). The hook (`config/git/gitleaks-pre-commit`) scans staged
+  changes in every repo for secrets; the repo's own `.git/hooks` still run
+  after it. Without gitleaks, commits only warn. Skip once with
+  `SKIP_GITLEAKS=1`.
+
 ## How it works
 
 - A file `foo` in this repo is linked to `~/.foo`: `zshrc` → `~/.zshrc`,

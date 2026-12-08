@@ -10,6 +10,12 @@
   autocrlf = input
   editor = nvim
 
+# Secret scan before every commit in every repo (git 2.54+; older git ignores
+# it). Runs before the repo's own .git/hooks/pre-commit.
+[hook "gitleaks"]
+  command = ~/.config/git/gitleaks-pre-commit
+  event = pre-commit
+
 [commit]
   template = ~/.gitmessage
   verbose = true

@@ -1,0 +1,19 @@
+#!/bin/sh
+# Global pre-commit hook (hook.gitleaks in gitconfig, git 2.54+): block
+# commits that add secrets. The repo's own .git/hooks/pre-commit still runs
+# after it. Skip the scan once with SKIP_GITLEAKS=1. A repo can tune rules
+# with .gitleaks.toml, or mark a line with a `gitleaks:allow` comment.
+set -eu
+
+[ "${SKIP_GITLEAKS:-}" = 1 ] && exit 0
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "warning: gitleaks not installed; staged changes not scanned for secrets." >&2
+  exit 0
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --no-banner --verbose --log-level warn; then
+  echo "gitleaks: possible secret in staged changes; commit blocked." >&2
+  echo "gitleaks: false positive? add a 'gitleaks:allow' comment or rerun with SKIP_GITLEAKS=1." >&2
+  exit 1
+fi

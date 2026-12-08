@@ -46,3 +46,14 @@ find "$skills" -type f | while read -r src; do
   mkdir -p "$(dirname "$dest")"
   ln -sf "$src" "$dest"
 done
+
+# The global gitleaks pre-commit hook ([hook "gitleaks"] in gitconfig) needs
+# git 2.54+ and gitleaks. Older git ignores it silently, so say so here.
+# Warn only: the rest of the setup is fine without it. See README.
+git_version=$(git --version 2>/dev/null | sed -n 's/^git version \([0-9]*\)\.\([0-9]*\).*/\1 \2/p')
+set -- $git_version
+if [ -z "$git_version" ] || [ "$1" -lt 2 ] || { [ "$1" -eq 2 ] && [ "$2" -lt 54 ]; }; then
+  echo "post-up: warning: git 2.54+ needed for the gitleaks pre-commit hook (have: $(git --version 2>/dev/null || echo none)); see README Requirements" >&2
+fi
+command -v gitleaks >/dev/null 2>&1 \
+  || echo "post-up: warning: gitleaks not installed; commits are not scanned for secrets; see README Requirements" >&2
