@@ -54,6 +54,17 @@ Decide per ticket:
 - **Only information, nothing to do** → no write. Do not comment just to say "seen".
 - Status `draft`: only a human moves it on. You may refine text or ask; do not start work unless the human's comment says so.
 
+### Reuse the ticket's agent
+
+A subagent that already worked on a ticket keeps its context: the files it read, its worktree and its reasoning. When a human answers, continue that agent; do not spawn a new one.
+
+- Map file: `~/.local/state/tavla-check/agents.json`, `{"<ticket id>": {"agent": "<agent id>", "worktree": "<path or null>", "at": "<ISO time>"}}`. Missing → `{}`.
+- **Spawn** for a ticket → write its entry right away.
+- **Human answered** a ticket that has an entry → check that the agent still exists (`ListAgents`). If it does, `SendMessage` it: the human's new comment(s) verbatim, the ticket's current status, and an instruction to check that its worktree and branch still exist before it acts. Update `at`.
+- **Agent gone** (new session, crash) or no entry → spawn a fresh agent. Tell it to read the full ticket timeline first: the ticket is the record. Write the new entry.
+- Ticket goes `done` or `dropped` → delete its entry.
+- Work you do yourself (no subagent) needs no entry.
+
 Respect project rules and repo `CLAUDE.md`/`AGENTS.md` (tests, commit rules, no deploy unless allowed). Leave nothing you hold `in_progress` when the run ends.
 
 ## 5. Finish
