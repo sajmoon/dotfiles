@@ -25,6 +25,19 @@ linked; after that a plain `rcup` works.
   changes in every repo for secrets; the repo's own `.git/hooks` still run
   after it. Without gitleaks, commits only warn. Skip once with
   `SKIP_GITLEAKS=1`.
+- **zsh tools** in `~/.local/bin` (or brew on macOS). `zshrc` skips each one
+  that is missing:
+  - [fzf](https://github.com/junegunn/fzf) 0.48 or newer (release binary; the
+    Ubuntu package is too old). Enables fzf-tab, Ctrl-R, Ctrl-T and Alt-C.
+  - [starship](https://starship.rs) for the prompt.
+  - [zoxide](https://github.com/ajeetdsouza/zoxide) for `z`.
+
+## zsh
+
+No framework. `zshrc` holds the shell settings; `zsh_plugins.txt` lists the
+plugins, which [antidote](https://github.com/mattmc3/antidote) loads. The first
+shell on a new machine clones antidote into `~/.antidote` and the plugins into
+`~/.cache/antidote`. Update plugins with `antidote update`.
 
 ## How it works
 

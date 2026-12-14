@@ -1,0 +1,13 @@
+# zsh plugins for antidote (~/.zsh_plugins.txt). zshrc loads them in this
+# order, after compinit. Update on each machine with `antidote update`.
+
+# Tab completion through fzf. Must load after compinit and before plugins that
+# wrap widgets. Skipped on machines without fzf: Tab would fail there.
+Aloxaf/fzf-tab conditional:__zshrc_has_fzf
+
+# Grey suggestion from history while you type; accept with → or End.
+zsh-users/zsh-autosuggestions
+
+# Colours the command line: unknown commands red, paths underlined.
+# Must be last, because it wraps every widget defined before it.
+zdharma-continuum/fast-syntax-highlighting
