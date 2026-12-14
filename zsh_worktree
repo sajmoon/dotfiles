@@ -6,6 +6,10 @@
 # inside .worktrees/<name> at the repo root, and .worktrees/ is in
 # gitignore_global so it won't pollute any repo's history.
 #
+# Every command except `clean` works on any linked worktree git knows about,
+# also ones other tools made outside .worktrees/ (herdr, for example). `clean`
+# only removes worktrees in .worktrees/: it never deletes another tool's.
+#
 # Subcommands:
 #   wt new [name]    Create a worktree + NEW branch and cd into it.
 #                    Omit name to get a timestamped throwaway: tmp-YYYYMMDDHHMMSS
@@ -42,18 +46,20 @@
 #                    commits gets a longer grace period (--risky-days, default
 #                    days + 7). Worktrees a running process sits in are always
 #                    kept. Prints a plan and removes nothing unless -y/--yes.
-#   wt take <name>   From root: remove a named worktree and check out its
-#                    branch here. Refuses if root has uncommitted changes.
+#   wt take <name>   From root: remove a worktree and check out its branch
+#                    here. Name is an exact worktree name or branch. Refuses
+#                    if root has uncommitted changes.
 #   wt send [name]   Dual-mode:
 #                    • From root: move current branch to a new worktree, then
 #                      return root to the default branch. Name defaults to the
 #                      branch name. Refuses if root has uncommitted changes.
 #                    • From a worktree: remove it and check out its branch in
-#                      the main worktree (formerly "handoff").
+#                      the main worktree (formerly "handoff"). Refuses if the
+#                      main worktree has uncommitted changes.
 #
 # Tab completion:
 #   wt <TAB>              → subcommands
-#   wt go/rm/take <TAB>   → existing worktree names from .worktrees/
+#   wt go/rm/take <TAB>   → linked worktree names, branch as description
 #   wt get <TAB>          → local and origin branch names
 # =============================================================================
 
@@ -65,8 +71,17 @@ __wt_root() {
   git rev-parse --show-toplevel 2>/dev/null
 }
 
+# origin's default branch; without origin/HEAD, main or master if it exists.
 __wt_default_branch() {
-  git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's|refs/remotes/origin/||' || echo main
+  local ref
+  if ref=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null); then
+    print -r -- "${ref#origin/}"
+  elif git show-ref --verify --quiet refs/heads/master &&
+       ! git show-ref --verify --quiet refs/heads/main; then
+    print master
+  else
+    print main
+  fi
 }
 
 # Path of the worktree that has branch $1 checked out, if any.
@@ -101,9 +116,12 @@ __wt_entry_matches() {
 }
 
 # Print the path of the one worktree that query $1 identifies. The best tier
-# with any match wins: exact name, exact branch, substring of either. Not for
-# destructive commands: a substring must never select what gets deleted.
+# with any match wins: exact name, exact branch, substring of either. With
+# --exact, no substring tier: use it for commands that remove a worktree, so a
+# substring never selects what gets removed.
 __wt_resolve() {
+  local exact=0
+  [[ "$1" == --exact ]] && { exact=1; shift }
   local query="$1" flat="${1//\//-}" entry wt_path branch
   local -a by_name=() by_branch=() partial=() found=()
   for entry in ${(f)"$(__wt_entries)"}; do
@@ -117,7 +135,7 @@ __wt_resolve() {
 
   found=("${by_name[@]}")
   (( $#found )) || found=("${by_branch[@]}")
-  (( $#found )) || found=("${partial[@]}")
+  (( $#found || exact )) || found=("${partial[@]}")
 
   if (( $#found == 0 )); then
     echo "wt: worktree '$query' not found" >&2
@@ -369,8 +387,8 @@ wt() {
       local root
       root=$(__wt_root)
 
-      if [[ "$root" != "$main/.worktrees/"* ]]; then
-        echo "wt: not inside a worktree (use 'wt rm <name>' from root)"
+      if [[ -z "$root" || "$root" == "$main" ]]; then
+        echo "wt: not inside a linked worktree (use 'wt rm <name>' from root)"
         return 1
       fi
 
@@ -497,9 +515,10 @@ wt() {
         return 1
       fi
 
-      local wt_dir="$main/.worktrees/$name"
-      if [[ ! -d "$wt_dir" ]]; then
-        echo "wt: worktree '$name' not found"
+      local wt_dir
+      wt_dir=$(__wt_resolve --exact "$name") || return 1
+      if [[ "$wt_dir" == "$main" ]]; then
+        echo "wt: '$name' is the main worktree"
         return 1
       fi
 
@@ -517,14 +536,18 @@ wt() {
       local root
       root=$(__wt_root)
 
-      if [[ "$root" == "$main/.worktrees/"* ]]; then
+      if [[ -n "$root" && "$root" != "$main" ]]; then
         # FROM WORKTREE → root
-        local name="${root#$main/.worktrees/}"
         local branch
         branch=$(git rev-parse --abbrev-ref HEAD)
 
+        if [[ -n "$(git -C "$main" status --porcelain)" ]]; then
+          echo "wt: uncommitted changes in root — stash or commit there first"
+          return 1
+        fi
+
         cd "$main" || return 1
-        git worktree remove "$main/.worktrees/$name" || return 1
+        git worktree remove "$root" || { cd "$root"; return 1 }
         git checkout "$branch"
         echo "→ sent '$branch' to root"
       else
@@ -609,6 +632,22 @@ codex() {
 # Completion
 # =============================================================================
 
+# Offer linked worktrees by directory name, with the branch as description.
+# Same source as __wt_resolve, so every worktree `wt go` accepts is offered,
+# including ones outside .worktrees/ (herdr, other tools).
+__wt_complete_worktrees() {
+  local main entry wt_path branch
+  local -a items
+  main=$(__wt_main 2>/dev/null) || return 1
+  for entry in ${(f)"$(__wt_entries)"}; do
+    wt_path="${entry%%$'\t'*}"
+    branch="${entry#*$'\t'}"
+    [[ "$wt_path" == "$main" ]] && continue
+    items+=("${${wt_path:t}//:/\\:}:${branch:-detached}")
+  done
+  _describe -t worktrees 'worktree' items
+}
+
 _wt() {
   local state
   _arguments \
@@ -630,17 +669,16 @@ _wt() {
         'send[move branch to worktree (from root), or to root (from worktree)]'
       ;;
     args)
-      if [[ $words[2] == go || $words[2] == rm || $words[2] == take ]]; then
-        local main
-        main=$(__wt_main 2>/dev/null) || return
-        local dir="$main/.worktrees"
-        [[ -d "$dir" ]] && _values 'worktree' "$dir"/*(N:t)
-      elif [[ $words[2] == get ]]; then
-        local -a branches
-        branches=(${(f)"$(git for-each-ref --format='%(refname:strip=2)' \
-          refs/heads refs/remotes/origin 2>/dev/null)"})
-        _values 'branch' ${branches:#HEAD}
-      fi
+      # _describe and compadd accept an empty list; _values fails on one.
+      case $words[2] in
+        go|rm|take) __wt_complete_worktrees ;;
+        get)
+          local -a branches
+          branches=(${(f)"$(git for-each-ref --format='%(refname:strip=2)' \
+            refs/heads refs/remotes/origin 2>/dev/null)"})
+          compadd -- ${branches:#*HEAD}
+          ;;
+      esac
       ;;
   esac
 }
