@@ -4,14 +4,24 @@ local nls = require "null-ls"
 local nls_utils = require "null-ls.utils"
 local b = nls.builtins
 
+-- Register a source only when its program is installed (on PATH or by Mason),
+-- so a missing tool stays quiet instead of erroring on every buffer.
+local function when_installed(cmd, source)
+  return source.with {
+    condition = function()
+      return vim.fn.executable(cmd) == 1
+    end,
+  }
+end
+
 local sources = {
   -- formatting
-  b.formatting.prettierd,
-  b.formatting.shfmt,
+  when_installed("prettierd", b.formatting.prettierd),
+  when_installed("shfmt", b.formatting.shfmt),
 
   -- diagnostics
-  b.diagnostics.write_good,
-  b.diagnostics.terraform_validate,
+  when_installed("write-good", b.diagnostics.write_good),
+  when_installed("terraform", b.diagnostics.terraform_validate),
   b.diagnostics.todo_comments,
   b.diagnostics.trail_space,
 
