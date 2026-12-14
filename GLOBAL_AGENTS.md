@@ -12,10 +12,6 @@
 
 ## Secrets
 
-Secrets live in 1Password. Use the 1Password CLI (`op`) with secret references (`op://<vault>/<item>/<field>`):
-
-- Run a command with secrets: `op run --env-file .env -- <cmd>`. The env file holds only `op://` references, so it is safe to commit. Or use one value inline: `TOKEN="$(op read op://Private/Slack/token)" <cmd>`.
-- Write config files with real values from a template: `op inject -i tpl -o out`. Never commit the output.
-- Never put a secret value in a command line, a file, a commit, a log or chat. Do not run `op read` alone: the value goes to the transcript. Use it only inside `$(...)`.
-- Need a secret that is not in 1Password: ask the user to add it, then use its reference. Do not ask them to paste the value.
-- Find a reference: `op item list`, then `op item get <item> --format json | jq '.fields[] | {label, reference}'`. The filter keeps values out of the output.
+- Secrets live in 1Password. Refer to them by `op://` reference; use the `1password` skill for how.
+- Never put a secret value in a command line, a file, a commit, a log or chat.
+- A secret is missing: ask the user to add it to 1Password. Do not ask them to paste the value.
