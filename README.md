@@ -39,6 +39,11 @@ plugins, which [antidote](https://github.com/mattmc3/antidote) loads. The first
 shell on a new machine clones antidote into `~/.antidote` and the plugins into
 `~/.cache/antidote`. Update plugins with `antidote update`.
 
+History: a line that starts with a space, or that looks like it holds a
+secret (token prefixes, `*TOKEN=value`, `--password value`), is not saved,
+and the shell prints a note. Values from 1Password (`$(op read op://...)`) are
+saved as normal.
+
 ## How it works
 
 - A file `foo` in this repo is linked to `~/.foo`: `zshrc` → `~/.zshrc`,

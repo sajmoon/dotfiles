@@ -19,6 +19,31 @@ setopt hist_ignore_space      # skip commands that start with a space (secrets)
 setopt hist_verify            # show !! expansions before running them
 setopt share_history          # share history between open shells
 
+# History filter: do not save a line that looks like it holds a secret, and
+# say so when a line is not saved. zsh runs this hook before it saves each
+# line; return 1 means "do not save" (Up-arrow still gets it once).
+# Values from 1Password (`$(op read op://...)`, `op://` refs) are not secrets.
+__zshrc_hist_token='(^|[^[:alnum:]_])(xox[abpr]-[[:alnum:]-]{10,}|gh[pousr]_[[:alnum:]]{20,}|github_pat_[[:alnum:]_]{20,}|glpat-[[:alnum:]_-]{20,}|AKIA[0-9A-Z]{16}|sk-[[:alnum:]_-]{20,}|ops_[[:alnum:]_-]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY|[Bb]earer +[[:alnum:]._~+/-]{20,}'
+# Matched against the lowercased line: NAME=value and --flag value, where the
+# value is literal (not $VAR, not $(...)).
+__zshrc_hist_assign='[[:alnum:]_]*(token|secret|password|passwd|api_?key)[[:alnum:]_]*=["'\'']?[^$"'\''[:space:]]|--(token|secret|password|passwd|api-key)[= ]+["'\'']?[^$"'\''[:space:]-]'
+__zshrc_hist_filter() {
+  emulate -L zsh -o extended_glob
+  local line=${1%$'\n'}
+  if [[ $line == ' '* ]]; then
+    print -u2 -P '%F{8}history: not saved (leading space)%f'
+    return 0                  # hist_ignore_space drops it
+  fi
+  line=${line//op:\/\/[^[:space:]\"\']#/}
+  if [[ $line =~ $__zshrc_hist_token || ${(L)line} =~ $__zshrc_hist_assign ]]; then
+    print -u2 -P '%F{8}history: not saved (looks like a secret)%f'
+    return 1
+  fi
+  return 0
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook zshaddhistory __zshrc_hist_filter
+
 # ── Shell options ──────────────────────────────────────────────────
 setopt auto_cd                # `..` or a bare directory name cds into it
 setopt auto_pushd pushd_ignore_dups pushd_minus
@@ -115,7 +140,6 @@ fi
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 
 # Terminal title: the directory while idle, the command while it runs.
-autoload -Uz add-zsh-hook
 __zshrc_title_idle() { print -Pn '\e]2;%~\a' }
 __zshrc_title_cmd() { print -rn -- $'\e]2;'"${${1//[^[:print:]]/ }[1,80]}"$'\a' }
 add-zsh-hook precmd __zshrc_title_idle
