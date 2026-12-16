@@ -2,7 +2,7 @@
 
 - Prefer high-quality, maintainable software over quick wins; quality matters more than time to completion.
 - When fixing a bug or adding a fix to a feature, always consider if the problem
-  is architectural or if it is a symptom of a larger problem. If so suggest a solution to the larger problem.
+  is architectural or if it is a symptom of a larger problem. If so suggest a solution to the larger problem. Tell me about the root cause.
 - Never add LLM/AI attribution to commits (no `Co-Authored-By` or `Generated with …` trailers).
 - When rebasing a feature branch onto main after a lot of back-and-forth, squash the noisy work-in-progress commits into coherent logical commits.
 - Be extremely concise. Sacrifice grammar for the sake of concision. Use ASD-STE100 Simplified Technical English.
