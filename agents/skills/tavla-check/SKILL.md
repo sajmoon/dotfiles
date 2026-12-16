@@ -37,6 +37,8 @@ Skip tickets another live session holds (`delegate` set, not stale), unless it i
 
 Nothing relevant → go to step 5.
 
+`gate.mjs` (next to this file) applies the same filter outside the model. Change both together.
+
 ## 3. Read before acting
 
 For each relevant ticket:
@@ -73,3 +75,17 @@ Respect project rules and repo `CLAUDE.md`/`AGENTS.md` (tests, commit rules, no 
 
 - Save the run's start time to the state file (`mkdir -p` the folder). **If tickets were left over** because of the limit, save instead the `updated_at` of the oldest left-over "human wrote last" ticket, so the next run still finds it.
 - Terminal output is a log, not a conversation: 3–6 lines, tickets seen, what you did per ticket (title + new status), tickets left for the next run (over the limit), anything that failed. No questions (they are in Tavla). If nothing: "Tavla: nothing new since <time>."
+
+## Loop: wake only when there is work
+
+A loop with a fixed timer (`/loop 15m /tavla-check`) runs the model on every tick, also when nothing changed. Each empty run reads the whole session context and makes it bigger. Use the gate in its place: it polls Tavla without the model and wakes the session only when this skill has work.
+
+- `node gate.mjs`: one check. Exit 0 with one line per relevant ticket, 1 when there is nothing, 2 when Tavla failed.
+- `node gate.mjs --watch`: polls every 2 min (`TAVLA_GATE_POLL` seconds) until there is work (exit 0), or until Tavla failed 5 times in a row (exit 2). The same set of tickets wakes it again only after an hour, so a ticket this skill leaves alone does not wake it every poll.
+- Token: `TAVLA_TOKEN`, else `op read` of `TAVLA_TOKEN_REF` (default `op://Personal/Tavla/agent-token`). Never put the token on a command line.
+
+How to loop:
+1. Run this skill once.
+2. At the end of each run, start `node <this skill's folder>/gate.mjs --watch` with Bash `run_in_background`. No cron, no ScheduleWakeup. Check first that no gate of this session still runs.
+3. The gate exits and wakes the session. Exit 0 → run this skill, then step 2 again. Exit 2 → one log line with its message, then step 2 again; after 3 failed gates in a row, stop the loop and log the error: Tavla or the token is broken, so it cannot go on a ticket. A 401 (bad token) needs a human: stop at once.
+
