@@ -47,6 +47,8 @@ For each relevant ticket:
 
 Code work runs unattended: nobody watches the run. A `ready` ticket with no open questions is an order: fix the problem or build the feature, end to end (worktree, tests, PR). Ask only what blocks you; do not ask for confirmation.
 
+A ticket whose text limits the task sets the scope: do only that. Automatic tickets from a bridge (made by an agent like "Sentry", text starts "Automatic ticket from …" and "Please investigate") are investigate only: write the root cause, evidence and a proposed fix on the ticket, then `needs_human`. No code change, PR, merge or deploy until a human agrees on the ticket.
+
 Decide per ticket:
 - **Enough to act** → take it (`delegate: "me"`), do the work. Code work: in a git worktree of the repo the context doc names, never the main checkout. Big or parallel work → delegate to subagents (one per ticket, never more than the 3 picked tickets at once). When done → status `needs_human` with a comment: what changed, PR link.
 - **Merged and deployed** (or merged, where the project does not deploy) → status `done` with an activity line (PR, version). Do not leave finished work in `needs_human`; that status means a human must act.
