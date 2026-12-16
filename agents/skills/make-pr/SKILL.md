@@ -18,4 +18,6 @@ Get the current work onto a PR and drive it green. No review pass — just ship 
 
 5. **CI** — `gh pr checks --watch --interval 30`; if the shell timeout cuts the watch, poll `gh pr checks` again. On failure: read the failing logs (`gh run view <id> --log-failed`), fix the root cause — never delete/weaken a test, skip a check, or use `--no-verify` — commit, push, re-watch. Flaky or infra failures get `gh run rerun --failed` instead of a "fix"; pre-existing or unrelated breakage gets surfaced, not absorbed. Stop after ~3 fix cycles or a repeating failure and hand back with your diagnosis.
 
-6. **Report** — CI result, PR link, what changed.
+   **No CI** — if the repo has no CI (no workflow files, and `gh pr checks` still reports no checks a minute after the push), run the full test suite locally once instead: `npm run verify`, or the project's full test command. Same fix rules and cycle limit as above. Comment the result on the PR (`gh pr comment`).
+
+6. **Report** — CI (or local full-suite) result, PR link, what changed.
