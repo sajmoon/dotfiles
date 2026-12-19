@@ -4,3 +4,6 @@
 # new version before you change it here.
 
 persiyanov/herdr-reviewr v0.52.2
+
+# No release tags for the plugin itself, so this is a commit on main (0.24.0).
+plannotator/herdr-annotate fc658b97dba44a19057b00a9dd2d10a9147e6522
