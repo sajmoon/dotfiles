@@ -1,0 +1,47 @@
+#!/bin/sh
+# Install the herdr plugins listed in config/herdr/plugins.txt at their pinned
+# refs. Does nothing for a plugin that is already at its ref. Plugins that are
+# not in the list are reported, never removed. Run by hand; see README.
+set -eu
+
+list="${1:-$HOME/.dotfiles/config/herdr/plugins.txt}"
+
+for tool in herdr jq; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "herdr-plugins-sync: $tool is needed" >&2
+    exit 1
+  }
+done
+
+# One "owner/repo[/subdir] ref" line per plugin installed from GitHub.
+installed=$(herdr plugin list --json | jq -r '
+  .result.plugins[] | .source | select(.kind == "github")
+  | ([.owner, .repo, (.subdir // empty)] | join("/")) + " " + (.requested_ref // "-")')
+
+status=0
+wanted=""
+while read -r source ref _; do
+  case "$source" in "" | "#"*) continue ;; esac
+  wanted="$wanted $source "
+  if [ -z "$ref" ]; then
+    echo "herdr-plugins-sync: $source has no ref in $list" >&2
+    status=1
+    continue
+  fi
+  printf '%s\n' "$installed" | grep -qxF "$source $ref" && continue
+  echo "herdr-plugins-sync: installing $source at $ref"
+  herdr plugin install "$source" --ref "$ref" --yes </dev/null || {
+    echo "herdr-plugins-sync: $source failed to install" >&2
+    status=1
+  }
+done <"$list"
+
+printf '%s\n' "$installed" | while read -r source _; do
+  [ -n "$source" ] || continue
+  case "$wanted" in
+    *" $source "*) ;;
+    *) echo "herdr-plugins-sync: $source is installed but not in $list" >&2 ;;
+  esac
+done
+
+exit "$status"

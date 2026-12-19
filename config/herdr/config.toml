@@ -24,5 +24,13 @@ switch_tab = "prefix+alt+1..9"
 open_worktree = "prefix+shift+o"
 remove_worktree = "prefix+shift+m"
 
+# Review the agent's diff beside the chat (plugin: persiyanov/herdr-reviewr).
+# Its own settings are in plugins/config/persiyanov.reviewr/config.toml.
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "persiyanov.reviewr.toggle"
+description = "reviewr: toggle diff review"
+
 [ui.toast]
 delivery = "system"

@@ -44,6 +44,40 @@ secret (token prefixes, `*TOKEN=value`, `--password value`), is not saved,
 and the shell prints a note. Values from 1Password (`$(op read op://...)`) are
 saved as normal.
 
+## Multiplexers: tmux and herdr
+
+Both are in use; there is no decision yet on which one stays. Keep both
+working, and keep shared shortcuts on the same key where possible. The prefix
+is `ctrl+b` in both.
+
+| | tmux | [herdr](https://herdr.dev) (TUI, not the desktop app) |
+|---|---|---|
+| Config | `tmux.conf` | `config/herdr/config.toml` |
+| Reload | `prefix+r` | `herdr server reload-config` |
+| Plugins | none | `config/herdr/plugins.txt` |
+| Claude status | `claude/hooks/tmux-state.sh` | `herdr integration install claude` |
+| Jump to the agent that needs you | `prefix+o` (`bin/tmux-claude-jump`) | `prefix+o` (built in) |
+
+### herdr plugins
+
+herdr has no plugin list of its own, so `config/herdr/plugins.txt` holds one
+`owner/repo ref` per line. `bin/herdr-plugins-sync` installs what is missing or
+at another ref. Run it by hand, once per machine and after each change to the
+list; `rcup` does not run it. It needs `jq`.
+
+- Add or update: edit the list, then run `herdr-plugins-sync`. The ref is
+  required, because plugins run unsandboxed as you: read the code first.
+- Remove: delete the line, then `herdr plugin uninstall <id>`. The script only
+  reports plugins that are not in the list.
+- Do not use `herdr plugin update`: the list would no longer match.
+- Plugin settings go in `config/herdr/plugins/config/<id>/config.toml`,
+  keybindings in `config/herdr/config.toml`.
+- Installed: [herdr-reviewr](https://github.com/persiyanov/herdr-reviewr),
+  `prefix+f`, to review an agent's diff and send it comments.
+
+`herdr update` refuses to run inside herdr. Detach first; the new server
+version needs `herdr server stop`, which ends all pane processes.
+
 ## How it works
 
 - A file `foo` in this repo is linked to `~/.foo`: `zshrc` → `~/.zshrc`,

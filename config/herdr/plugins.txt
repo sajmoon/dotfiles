@@ -1,0 +1,6 @@
+# herdr plugins, one per line: owner/repo[/subdir] ref
+# Run `herdr-plugins-sync` to install what is missing or has another ref.
+# The ref is required: plugins run unsandboxed as you, so read the diff of a
+# new version before you change it here.
+
+persiyanov/herdr-reviewr v0.52.2

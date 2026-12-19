@@ -1,0 +1,5 @@
+# herdr-reviewr — see https://github.com/persiyanov/herdr-reviewr#configuration
+# Saving applies at once.
+
+# Matches herdr's own theme.
+theme = "nord"
