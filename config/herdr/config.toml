@@ -32,32 +32,13 @@ type = "plugin_action"
 command = "persiyanov.reviewr.toggle"
 description = "reviewr: toggle diff review"
 
-# Comment on an agent's messages, then send all comments at once (plugin:
-# plannotator/herdr-annotate). Not its default keys: prefix+shift+o is
-# open_worktree here, so "pick an older reply" (annotate.last) has no key yet.
-[[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "annotate.last-newest"
-description = "annotate: review the agent's newest reply"
-
+# Comment on the agent's last message, then send all comments at once (plugin:
+# plannotator/herdr-annotate). Its other actions have no key on purpose.
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"
-command = "annotate.capture"
-description = "annotate: comment on selected text"
-
-[[keys.command]]
-key = "prefix+ctrl+v"
-type = "plugin_action"
-command = "annotate.paste-archive"
-description = "annotate: paste comments into the agent's input"
-
-[[keys.command]]
-key = "prefix+m"
-type = "plugin_action"
-command = "annotate.manage"
-description = "annotate: manage comments"
+command = "annotate.last-newest"
+description = "annotate: review the agent's last message"
 
 [ui.toast]
 delivery = "system"

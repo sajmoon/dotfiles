@@ -76,7 +76,7 @@ list; `rcup` does not run it. It needs `jq`.
   [herdr-reviewr](https://github.com/persiyanov/herdr-reviewr),
   `prefix+f`, to review an agent's diff and send it comments;
   [herdr-annotate](https://github.com/plannotator/herdr-annotate),
-  `prefix+shift+a`, to do the same with the agent's last message.
+  `prefix+a`, to do the same with the agent's last message.
 
 `herdr update` refuses to run inside herdr. Detach first; the new server
 version needs `herdr server stop`, which ends all pane processes.
