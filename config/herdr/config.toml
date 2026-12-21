@@ -18,6 +18,9 @@ previous_agent = "prefix+comma"
 next_agent = "prefix+."
 focus_agent = "prefix+1..9"
 switch_tab = "prefix+alt+1..9"
+# Like tmux prefix+( / prefix+) for previous/next session.
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
 
 # Worktrees, grouped with the default new_worktree = "prefix+shift+g",
 # to mirror the `wt new` / `wt go` / `wt rm` trio in zsh_worktree.

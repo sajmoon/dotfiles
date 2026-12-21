@@ -57,6 +57,8 @@ is `ctrl+b` in both.
 | Plugins | none | `config/herdr/plugins.txt` |
 | Claude status | `claude/hooks/tmux-state.sh` | `herdr integration install claude` |
 | Jump to the agent that needs you | `prefix+o` (`bin/tmux-claude-jump`) | `prefix+o` (built in) |
+| Previous / next session or workspace | `prefix+(` / `prefix+)` (tmux default) | `prefix+(` / `prefix+)` |
+| Previous / next window or tab | `prefix+p` / `prefix+n` (tmux default) | `prefix+p` / `prefix+n` (herdr default) |
 
 ### herdr plugins
 
