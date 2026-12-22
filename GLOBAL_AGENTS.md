@@ -13,5 +13,8 @@
 ## Secrets
 
 - Secrets live in 1Password. Refer to them by `op://` reference; use the `1password` skill for how.
-- Never put a secret value in a command line, a file, a commit, a log or chat.
+- Secrets have two levels:
+  - High (DB passwords, LLM/API keys that spend money or read data, payment keys): only in 1Password, by `op://` reference. Never in a file, command line, commit, log or chat.
+  - Low (scoped, no data access, no spending, quick to revoke; e.g. a Sentry `org:ci` token): may live in a gitignored `.env` in the project folder, with 1Password as the master copy. The project's README lists which keys are low and why.
+  - Unsure which: treat it as high.
 - A secret is missing: ask the user to add it to 1Password. Do not ask them to paste the value.

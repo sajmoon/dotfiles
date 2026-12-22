@@ -34,8 +34,10 @@ it, and never use `--reveal`.
 
 ## Rules
 
-- Never write a secret value in a command line, a file, a commit, a log or
-  chat.
+- Never write a high secret value in a command line, a file, a commit, a log
+  or chat. A low secret may sit in a gitignored `.env`, written from 1Password
+  with `op inject`. The global agent instructions ("Secrets") define high and
+  low.
 - A secret is not in 1Password: ask the user to add it and tell you the item
   name. Do not ask them to paste the value.
 - `op` asks the user to unlock 1Password. If it fails because 1Password is
