@@ -30,6 +30,7 @@ You work on one ticket. The tracker's own rules (statuses, how to claim, how to 
 
 - Run the project's verify command before you hand over, if the project rules ask for it (for example, no CI). Note the result.
 - Push the branch and open a PR, if the project uses PRs.
+- If your brief says that the dispatcher reviews your change, stop at the PR: report `STATUS: needs-review` and end your run. The dispatcher continues you with its findings; fix them, and merge only when it says so.
 - Merge or deploy only if the project rules or the ticket allow it.
 - Set the ticket status: work ready to check or a question → the tracker's "needs human" status; merged and deployed (or merged, if the project does not deploy) → done.
 
