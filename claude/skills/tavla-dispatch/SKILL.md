@@ -51,7 +51,8 @@ A ticket whose text limits the task sets the scope: do only that. Automatic tick
 
 Decide per ticket:
 - **Enough to act** → take it first (`delegate: "me"`). If Tavla answers "taken", skip the ticket: never spawn a worker for a ticket you did not take. Then:
-  - Code work → spawn one `tavla-worker` agent per ticket (never more than the 3 picked tickets at once). Brief: the ticket id and title, your Tavla `session` id (the ticket is already taken by it; the worker uses it and does not take again), and the human's new comments verbatim. The worker follows the `ticket-work` skill and posts its report on the ticket.
+  - Code work → spawn one `tavla-worker` agent per ticket (never more than the 3 picked tickets at once). Brief: the ticket id and title, your Tavla `session` id (the ticket is already taken by it; the worker uses it and does not take again), and the human's new comments verbatim. The worker follows the `ticket-work` skill and posts its report on the ticket. Tell it that you review: it stops at the PR (`STATUS: needs-review`) and does not merge.
+  - Worker reports `needs-review` → follow the `review-loop` skill for its PR. Findings go back to the same worker; a decision for a human goes on the ticket (`needs_human`). When no real findings remain, tell the worker to finish (merge if the project rules allow it, else `needs_human`), and post the review result (from `review-loop`) on the ticket.
   - Small non-code work (a reply, a ticket edit) → do it yourself.
 - **Merged and deployed** (or merged, where the project does not deploy) → status `done` with an activity line (PR, version). Do not leave finished work in `needs_human`; that status means a human must act.
 - **Still unclear** → comment the questions (each question stands alone; name tickets with title, not only #id), status `needs_human`.
