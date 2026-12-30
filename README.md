@@ -28,6 +28,28 @@ linked; after that a plain `rcup` works.
 - **bubblewrap and socat** on Linux and WSL2: `sudo apt install bubblewrap socat`.
   Claude Code does not start without them (see "Claude Code sandbox"). macOS
   needs no package.
+- **The link to the shared Claude Code settings.** `rcup` does not make it,
+  because it needs `sudo`. **Without this link there is no sandbox, and Claude
+  Code gives no warning.** Run this one time on each machine:
+
+  Linux and WSL2:
+
+  ```sh
+  sudo mkdir -p /etc/claude-code && sudo ln -sfn "$HOME/.dotfiles/claude/managed-settings.json" /etc/claude-code/managed-settings.json
+  ```
+
+  macOS:
+
+  ```sh
+  sudo mkdir -p "/Library/Application Support/ClaudeCode" && sudo ln -sfn "$HOME/.dotfiles/claude/managed-settings.json" "/Library/Application Support/ClaudeCode/managed-settings.json"
+  ```
+
+  To check it, run `claude doctor`. The link is active if the output has the
+  line "managed-settings.json is reached through a link". That line is only a
+  note. No such line: the link is missing or dead. An agent cannot use `sudo`:
+  give Simon the command.
+- **`~/.claude/settings.json`** on each machine must have
+  `{"sandbox": {"allowUnsandboxedCommands": false}}`. See "Claude Code settings".
 - **zsh tools** in `~/.local/bin` (or brew on macOS). `zshrc` skips each one
   that is missing:
   - [fzf](https://github.com/junegunn/fzf) 0.48 or newer (release binary; the
@@ -96,7 +118,7 @@ version needs `herdr server stop`, which ends all pane processes.
 ## How it works
 
 - A file `foo` in this repo is linked to `~/.foo`: `zshrc` → `~/.zshrc`,
-  `claude/settings.json` → `~/.claude/settings.json`, `config/nvim/...` →
+  `claude/hooks/...` → `~/.claude/hooks/...`, `config/nvim/...` →
   `~/.config/nvim/...`, `config/opencode/...` → `~/.config/opencode/...`,
   `bin/...` → `~/.bin/...`.
 - Linking is file-level: directories are created for real and each file inside
@@ -117,6 +139,27 @@ version needs `herdr server stop`, which ends all pane processes.
   `AGENTS.md` also excludes any nested file with that name — that's why the
   codex/opencode links live in the hook instead of being rcup-managed files.
 
+## Claude Code settings
+
+What is the same on all machines goes in this repo. The rest goes in a local
+file that is not in the repo.
+
+| | File | Contents |
+|---|---|---|
+| Shared | `claude/managed-settings.json`, through the link in "Requirements" | sandbox, permissions, own hooks, output style, attribution, plugins |
+| Local | `~/.claude/settings.json` | theme, model, effort, `autoMode`, status line, hooks that other tools install |
+| Local | `~/.claude/rules/this-machine.md` | facts about this machine, for agents |
+
+- Claude Code combines the lists and the hooks of both settings files. For a
+  single value, the shared file wins: no other file and no option can change it.
+- A tool that only one machine has gets its entries in the local file, also its
+  sandbox entries.
+- `sandbox.allowUnsandboxedCommands` is the one shared value that must be in the
+  local file. In the shared file, it makes Claude Code ignore the
+  `excludedCommands` of projects.
+- A change in the shared file is active at once in all sessions. Claude Code
+  does not let an agent edit the live file: use another clone or a worktree.
+
 ## Claude Code sandbox
 
 **Why.** A coding agent needs only its own project. A mistake, such as `rm -rf`
@@ -132,9 +175,13 @@ sandbox protects against mistakes, not against an attack.
 - `gh`, `git push` and `orca` use a sign-in or a socket. Run them as plain
   commands: with a pipe, a variable or `$(...)` they run in the sandbox, where
   `gh` has no sign-in. Use `gh --jq` in place of a pipe.
-- An agent needs one more folder: `claude --add-dir=<folder>`. Do not turn off
-  the sandbox for that. Only if it is not sufficient: `claude-nosandbox`, which
-  opens all folders.
+- An agent needs one more folder: `claude --add-dir=<folder>`.
+- An agent needs all folders: `claude --add-dir=/`. Then it can read, change and
+  delete files everywhere, also most sign-in files. Closed stay `.env` files for
+  the file tools and `cat` (not for programs), SSH and cloud keys, the folders
+  in `denyRead`, and the shared settings file.
+- The sandbox itself has no off switch in a session. To turn it off, remove the
+  link.
 - An exception for one project goes in the `.claude/settings.json` of that
   project, not here.
 - Never put a command that can delete files in `excludedCommands`.
