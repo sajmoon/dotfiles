@@ -65,7 +65,8 @@
       "mcp__claude_ai_Linear__get_project",
       "mcp__claude_ai_Linear__list_comments"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "blockWritesOutsideWorkingDirectories": true
   },
   "hooks": {
     "Stop": [
@@ -137,5 +138,42 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "outputStyle": "STE100",
-  "cleanupPeriodDays": 365
+  "cleanupPeriodDays": 365,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "git push",
+      "git push *",
+      "gh *",
+      "orca *",
+      "op run *"
+    ],
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "registry.npmjs.org",
+        "repo.hex.pm",
+        "crates.io",
+        "*.crates.io"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.npm",
+        "~/.bun/install/cache",
+        "~/.cargo/registry",
+        "~/.cargo/git",
+        "~/.hex",
+        "~/.local/share/pnpm/store",
+        "~/Library/pnpm/store"
+      ],
+      "denyWrite": [
+        "~/.local/share/pnpm/store/v11/links",
+        "~/Library/pnpm/store/v11/links"
+      ]
+    }
+  }
 }

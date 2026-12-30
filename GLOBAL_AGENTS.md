@@ -11,6 +11,10 @@
 - Trial: when a change is ready for review, suggest the `walkthrough` or `visual-explainer` skill to help me review it faster and with more confidence.
 - Agents can write notes in the repo. Do not duplicate a note: point to the existing note, do not copy it.
 
+## Files
+
+- Stay in your own project. Do not read, move, change or delete anything outside it: other projects, work folders, personal files. Exception: I ask for it, or your instructions give you that folder. Tests use files that you make.
+
 ## Secrets
 
 - Secrets live in 1Password. Refer to them by `op://` reference; use the `1password` skill for how.

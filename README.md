@@ -25,6 +25,9 @@ linked; after that a plain `rcup` works.
   changes in every repo for secrets; the repo's own `.git/hooks` still run
   after it. Without gitleaks, commits only warn. Skip once with
   `SKIP_GITLEAKS=1`.
+- **bubblewrap and socat** on Linux and WSL2: `sudo apt install bubblewrap socat`.
+  Claude Code does not start without them (see "Claude Code sandbox"). macOS
+  needs no package.
 - **zsh tools** in `~/.local/bin` (or brew on macOS). `zshrc` skips each one
   that is missing:
   - [fzf](https://github.com/junegunn/fzf) 0.48 or newer (release binary; the
@@ -106,6 +109,27 @@ version needs `herdr server stop`, which ends all pane processes.
 - Gotcha: rcm's `EXCLUDES` matches basenames, so excluding the top-level
   `AGENTS.md` also excludes any nested file with that name — that's why the
   codex/opencode links live in the hook instead of being rcup-managed files.
+
+## Claude Code sandbox
+
+**Why.** A coding agent needs only its own project. A mistake, such as `rm -rf`
+on a wrong path or a test on real files, must not reach other projects or
+personal files. A secret that an agent reads goes to the model provider. The
+sandbox protects against mistakes, not against an attack.
+
+**Rules**
+
+- An agent needs one more folder: `claude --add-dir=<folder>`. Do not turn off
+  the sandbox for that.
+- An exception for one project goes in the `.claude/settings.json` of that
+  project, not here.
+- Never put a command that can delete files in `excludedCommands`.
+- A tool needs its cache: allow the cache folder, not its parent. A parent can
+  hold programs that run later outside the sandbox.
+- Push often. The sandbox does not protect the project itself or its `.git`.
+
+**Limits.** Hooks, MCP servers and `excludedCommands` run outside the sandbox.
+Reads are not limited.
 
 ## Agent skills
 
