@@ -1,2 +1,3 @@
-EXCLUDES="README.md vim-cheat-sheet.md AGENTS.md GLOBAL_AGENTS.md agents/skills"
+EXCLUDES="README.md vim-cheat-sheet.md AGENTS.md GLOBAL_AGENTS.md agents/skills managed-settings.json"
 DOTFILES_DIRS="$HOME/.dotfiles"
+COPY_ALWAYS="config/git/config"

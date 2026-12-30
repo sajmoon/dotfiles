@@ -1,0 +1,13 @@
+# rcup copies this file (COPY_ALWAYS in rcrc); it is not a link.
+# The Claude Code sandbox cannot follow the link ~/.gitconfig, so without this
+# file git has no name, no email and no gitleaks hook there. Outside the sandbox
+# git reads both files, and ~/.gitconfig wins.
+[include]
+	path = ~/.dotfiles/gitconfig
+	path = ~/.gitconfig.local
+[core]
+	excludesFile = ~/.dotfiles/gitignore_global
+[commit]
+	template = ~/.dotfiles/gitmessage
+[hook "gitleaks"]
+	command = ~/.dotfiles/config/git/gitleaks-pre-commit

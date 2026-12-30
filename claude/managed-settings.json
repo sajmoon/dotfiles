@@ -59,14 +59,31 @@
       "Bash(bun x tsc:*)",
       "Bash(npx tsc:*)",
       "Bash(git push --force-with-lease:*)",
-      "Bash(git -C * push --force-with-lease:*)",
       "mcp__claude_ai_Linear__get_issue",
       "mcp__claude_ai_Linear__list_issues",
       "mcp__claude_ai_Linear__get_project",
       "mcp__claude_ai_Linear__list_comments"
     ],
     "defaultMode": "auto",
-    "blockWritesOutsideWorkingDirectories": true
+    "blockWritesOutsideWorkingDirectories": true,
+    "blockReadsOutsideWorkingDirectories": true,
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.[a-df-rt-zA-DF-RT-Z0-9_-]*)",
+      "Read(**/.env.e[a-wyz]*)",
+      "Read(**/.env.ex[b-z]*)",
+      "Read(**/.env.s[b-z]*)",
+      "Read(**/.env.sa[a-ln-z]*)",
+      "Read(**/.dev.vars)",
+      "Read(**/.dev.vars.[a-df-zA-DF-Z0-9_-]*)",
+      "Read(**/.dev.vars.e[a-wyz]*)",
+      "Read(**/.dev.vars.ex[b-z]*)",
+      "Read(**/.envrc)",
+      "Read(**/.envrc.[a-df-zA-DF-Z0-9_-]*)",
+      "Bash(gh auth token *)",
+      "Bash(gh auth status *--show-token*)",
+      "Bash(op read *)"
+    ]
   },
   "hooks": {
     "Stop": [
@@ -131,23 +148,20 @@
       }
     }
   },
-  "effortLevel": "medium",
-  "skipWorkflowUsageWarning": true,
-  "theme": "auto",
-  "verbose": false,
-  "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
   "outputStyle": "STE100",
   "cleanupPeriodDays": 365,
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
-    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": true,
     "excludedCommands": [
+      "git fetch",
+      "git fetch *",
+      "git pull",
+      "git pull *",
       "git push",
       "git push *",
       "gh *",
-      "orca *",
       "op run *"
     ],
     "network": {
@@ -165,8 +179,7 @@
       "denyRead": [
         "/run",
         "/mnt/wslg",
-        "/tmp/.X11-unix",
-        "~/.orca/daemon"
+        "/tmp/.X11-unix"
       ],
       "allowWrite": [
         "~/.npm",
@@ -180,6 +193,68 @@
       "denyWrite": [
         "~/.local/share/pnpm/store/v11/links",
         "~/Library/pnpm/store/v11/links"
+      ],
+      "allowRead": [
+        "~/.dotfiles",
+        "~/.local/bin",
+        "~/.local/share/pnpm",
+        "~/Library/pnpm",
+        "~/.bun/bin",
+        "~/.cargo/bin",
+        "~/.rustup",
+        "~/.mix",
+        "~/.cache/ms-playwright",
+        "~/Library/Caches/ms-playwright"
+      ]
+    },
+    "credentials": {
+      "files": [
+        {
+          "path": "~/.hex/hex.config",
+          "mode": "deny"
+        }
+      ],
+      "envVars": [
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "CLAUDE_CODE_MESSAGING_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "CLOUDFLARE_API_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "NPM_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "OPENROUTER_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "OP_SERVICE_ACCOUNT_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "SENTRY_AUTH_TOKEN",
+          "mode": "deny"
+        }
       ]
     }
   }

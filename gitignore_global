@@ -40,3 +40,6 @@ tsconfig.tsbuildinfo
 /.vscode
 /.zprofile
 /.zshrc
+
+# Secrets of local Cloudflare Workers
+.dev.vars
