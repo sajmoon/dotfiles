@@ -175,10 +175,10 @@ sandbox protects against mistakes, not against an attack.
 - An agent reads its project and the tool folders in `allowRead`, nothing else.
   Add a folder there only if a tool fails without it, and never a folder that
   holds a sign-in file.
-- `gh`, `git fetch`, `git pull`, `git push`, `op run`, `npm run deploy`,
-  `wrangler` and `orca` use a sign-in or a socket. Run them as plain commands,
-  or they run in the sandbox without it. `claude/rules/sandbox.md` tells agents
-  how; rcup links it into `~/.claude/rules/`.
+- `gh`, `git fetch`, `git pull`, `git push`, `op run` and `orca` use a sign-in
+  or a socket. Run them as plain commands, or they run in the sandbox without
+  it. `claude/rules/sandbox.md` tells agents how; rcup links it into
+  `~/.claude/rules/`.
 - An agent needs one more folder: `claude --add-dir=<folder>`.
 - An agent needs all folders: `claude --add-dir=/`. Then it can read, change and
   delete files everywhere, also most sign-in files. Closed stay `.env` files for
@@ -188,12 +188,7 @@ sandbox protects against mistakes, not against an attack.
   link.
 - An exception for one project goes in the `.claude/settings.json` of that
   project, not here.
-- Never put a command that can delete files in `excludedCommands`. A command that
-  can change or delete live data, such as `wrangler`, also needs a rule in
-  `permissions.ask` for each form. Claude Code then asks also in `auto`
-  and `bypassPermissions` mode. For `npm run deploy` you see only the name: what runs is
-  in `package.json`, and an agent can change that. This stops mistakes, not
-  attacks.
+- Never put a command that can delete files in `excludedCommands`.
 - A tool needs its cache: allow the cache folder, not its parent. A parent can
   hold programs that run later outside the sandbox.
 - An app or a test needs its `.env`: put its exact command, such as

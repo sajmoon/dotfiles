@@ -83,14 +83,6 @@
       "Bash(gh auth token *)",
       "Bash(gh auth status *--show-token*)",
       "Bash(op read *)"
-    ],
-    "ask": [
-      "Bash(npm run deploy)",
-      "Bash(npm run deploy *)",
-      "Bash(npx wrangler *)",
-      "Bash(wrangler *)",
-      "Bash(op run *wrangler*)",
-      "Bash(op run *npm run deploy*)"
     ]
   },
   "hooks": {
@@ -170,11 +162,7 @@
       "git push",
       "git push *",
       "gh *",
-      "op run *",
-      "npm run deploy",
-      "npm run deploy *",
-      "npx wrangler *",
-      "wrangler *"
+      "op run *"
     ],
     "network": {
       "allowAllUnixSockets": true,
