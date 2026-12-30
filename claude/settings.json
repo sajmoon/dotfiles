@@ -163,10 +163,10 @@
     },
     "filesystem": {
       "denyRead": [
-        "/run/docker.sock",
-        "/run/postgresql",
-        "/run/user",
-        "/run/WSL"
+        "/run",
+        "/mnt/wslg",
+        "/tmp/.X11-unix",
+        "~/.orca/daemon"
       ],
       "allowWrite": [
         "~/.npm",
