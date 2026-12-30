@@ -122,13 +122,14 @@
       "git push *",
       "gh *",
       "orca *",
-      "op *"
+      "op run *"
     ],
     "network": {
       "allowedDomains": [
         "github.com",
         "api.github.com",
         "registry.npmjs.org",
+        "repo.hex.pm",
         "crates.io",
         "*.crates.io"
       ]
@@ -138,7 +139,14 @@
         "~/.npm",
         "~/.bun/install/cache",
         "~/.cargo/registry",
-        "~/.cargo/git"
+        "~/.cargo/git",
+        "~/.hex",
+        "~/.local/share/pnpm/store",
+        "~/Library/pnpm/store"
+      ],
+      "denyWrite": [
+        "~/.local/share/pnpm/store/v11/links",
+        "~/Library/pnpm/store/v11/links"
       ]
     }
   }
