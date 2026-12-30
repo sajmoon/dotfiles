@@ -102,10 +102,34 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.claude/hooks/merge-reminder.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "worktree": {
     "baseRef": "fresh"
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "humanizer@humanizer": true
+  },
+  "extraKnownMarketplaces": {
+    "humanizer": {
+      "source": {
+        "source": "github",
+        "repo": "blader/humanizer"
+      }
+    }
   },
   "effortLevel": "medium",
   "skipWorkflowUsageWarning": true,
@@ -113,6 +137,8 @@
   "verbose": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
+  "outputStyle": "STE100",
+  "cleanupPeriodDays": 365,
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,

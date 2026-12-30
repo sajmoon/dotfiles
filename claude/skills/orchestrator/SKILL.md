@@ -21,9 +21,22 @@ If `$ARGUMENTS` is not empty, or the conversation already holds a fleshed-out pl
 
 1. **Brief.** Write a self-contained brief: goal, why it matters, decisions already made with the user, constraints, files to start from, what "done" means, and what is out of scope. Tell the worker to stop and return a question when it hits a decision that belongs to the user, instead of guessing.
 2. **Implement.** Start one background worker. Use `isolation: "worktree"` when other workers touch the same files at the same time. The worker implements, then runs the compiler, linter and *selected* tests for what it changed. It never runs the full test suite.
-3. **Review.** When the worker reports done, start reviewers that did not write the code, so they are not anchored on its reasoning: the built-in `/code-review` (high effort) and `codex-review` in parallel. Give them the diff scope, not the worker's conclusions.
-4. **Fix.** Verify the findings against the diff and drop false positives. Send the real ones back to the same worker (`SendMessage`, so it keeps its context) to fix. Repeat review → fix until no real findings remain. Then run `/simplify` once.
+3. **Review and fix.** When the worker reports done, follow the `review-loop` skill for its change, with `/code-review` at high effort. It runs the built-in reviewers, sends real findings back to the same worker, and repeats until none remain.
+4. **Ticket.** If the user named a ticket for the task, update it (see "Tracker tickets" below).
 5. **Report.** Tell the user what changed, what the reviewers found and what was fixed, what is still open, and how to check it. Suggest the `walkthrough` skill for the review.
+
+## Tracker tickets
+
+Only when the user names a ticket for a task (for example "Tavla #145", a Linear or Jira link), keep **that** ticket up to date in **that** tracker, with its MCP tools and its own rules. A task given in prose has no ticket: do not search a tracker for one and do not create one. Never write to a tracker the user did not name.
+
+For a named ticket:
+- **Start:** read the ticket (timeline, project context) and put what matters in the worker's brief. Claim it if the tracker has claims; if another session holds it, tell the user and do not start a worker.
+- **Questions and decisions:** ask the user in the chat as usual. When the user answers, write the decision on the ticket in one line.
+- **Done:** comment on the ticket: what changed, branch or PR, verify result, review result (from `review-loop`), what is still open. Set the status by the tracker's rules.
+- **Session end:** leave no ticket you hold in progress.
+- In the ledger, write the ticket id and title next to the task.
+
+Workers stay generic: you do the tracker writes. Give a worker the ticket text it needs in its brief.
 
 ## Questions and decisions
 
