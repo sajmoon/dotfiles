@@ -129,7 +129,8 @@ sandbox protects against mistakes, not against an attack.
 - Push often. The sandbox does not protect the project itself or its `.git`.
 
 **Limits.** Hooks, MCP servers and `excludedCommands` run outside the sandbox.
-Reads are not limited.
+Reads are not limited. Local sockets are open, except those in `denyRead`; on
+macOS that can include Docker.
 
 ## Agent skills
 

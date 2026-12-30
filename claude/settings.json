@@ -151,6 +151,7 @@
       "op run *"
     ],
     "network": {
+      "allowAllUnixSockets": true,
       "allowedDomains": [
         "github.com",
         "api.github.com",
@@ -161,6 +162,12 @@
       ]
     },
     "filesystem": {
+      "denyRead": [
+        "/run/docker.sock",
+        "/run/postgresql",
+        "/run/user",
+        "/run/WSL"
+      ],
       "allowWrite": [
         "~/.npm",
         "~/.bun/install/cache",
