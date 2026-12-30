@@ -190,10 +190,10 @@ sandbox protects against mistakes, not against an attack.
   project, not here.
 - Never put a command that can delete files in `excludedCommands`. A command that
   can change or delete live data, such as `wrangler`, also needs a rule in
-  `permissions.ask` for each form. Claude Code then asks also in `auto`
-  and `bypassPermissions` mode. For `npm run deploy` you see only the name: what runs is
-  in `package.json`, and an agent can change that. This stops mistakes, not
-  attacks.
+  `permissions.ask` for each form. The rule is a help, not a protection:
+  the app that starts Claude Code can answer the question by itself. For
+  `npm run deploy` you see only the name: what runs is in `package.json`, and an
+  agent can change that. This stops mistakes, not attacks.
 - A tool needs its cache: allow the cache folder, not its parent. A parent can
   hold programs that run later outside the sandbox.
 - An app or a test needs its `.env`: put its exact command, such as
