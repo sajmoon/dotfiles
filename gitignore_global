@@ -23,6 +23,7 @@ npm-debug.log*
 
 tsconfig.tsbuildinfo
 .claude/
+# Older worktrees of `wt`; new ones are in ~/worktrees (see zsh_worktree).
 .worktrees/
 .playwright-mcp/
 
