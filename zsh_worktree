@@ -2,22 +2,25 @@
 # Git Worktree Helpers — wt
 # =============================================================================
 #
-# A single `wt` command for managing git worktrees. Worktrees are created
-# inside .worktrees/<name> at the repo root, and .worktrees/ is in
-# gitignore_global so it won't pollute any repo's history.
+# A single `wt` command for managing git worktrees. Worktrees are created in
+# $WT_BASE/<repo>/<name>, outside the repo: a sandboxed agent can write in the
+# folder where it starts, so an agent in the main copy must not have the
+# worktrees inside that folder. Slashes in a branch become dashes in <name>.
+#
+# Older worktrees in <repo>/.worktrees/ keep working; wt makes no new ones there.
 #
 # Every command except `clean` works on any linked worktree git knows about,
-# also ones other tools made outside .worktrees/ (herdr, for example). `clean`
-# only removes worktrees in .worktrees/: it never deletes another tool's.
+# also ones other tools made (herdr, for example). `clean` only removes
+# worktrees that wt made: it never deletes another tool's.
 #
 # Subcommands:
 #   wt new [name]    Create a worktree + NEW branch and cd into it.
 #                    Omit name to get a timestamped throwaway: tmp-YYYYMMDDHHMMSS
 #   wt get [-f] <branch>
 #                    Adopt an EXISTING branch (e.g. one a cloud agent pushed).
-#                    Fetches origin, then puts the branch in .worktrees/<branch
-#                    with slashes flattened to dashes> and cds there. Idempotent:
-#                    run it again later and it just cds in and fast-forwards.
+#                    Fetches origin, then puts the branch in a worktree and
+#                    cds there. Idempotent: run it again later and it just cds
+#                    in and fast-forwards.
 #                    Refuses if the local branch has diverged from origin;
 #                    -f/--force resets it to origin instead.
 #   wt go <query>    cd into an existing worktree (you move, work stays).
@@ -29,9 +32,8 @@
 #                    (case-insensitive); exits 1 if there are none.
 #   wt root          cd to the main worktree (the original repo root).
 #   wt rm [-f] <name|path>
-#                    Remove worktree and force-delete its branch. Accepts a
-#                    .worktrees/ name, an absolute/relative path, or any
-#                    basename that uniquely identifies a worktree in the list.
+#                    Remove worktree and force-delete its branch. Accepts the
+#                    path of a worktree, or an exact worktree name or branch.
 #                    Pass -f/--force to remove a worktree with modified or
 #                    untracked files. Branch is always force-deleted (-D) —
 #                    worktree branches are typically unmerged by design.
@@ -63,8 +65,14 @@
 #   wt get <TAB>          → local and origin branch names
 # =============================================================================
 
+# Exported, because agent shells get the functions of this file but not its
+# plain variables.
+export WT_BASE="$HOME/worktrees"
+
 __wt_main() {
-  git worktree list 2>/dev/null | awk 'NR==1 {print $1}'
+  local list
+  list=$(git worktree list --porcelain 2>/dev/null) || return 1
+  print -r -- "${${list%%$'\n'*}#worktree }"
 }
 
 __wt_root() {
@@ -127,7 +135,7 @@ __wt_resolve() {
   for entry in ${(f)"$(__wt_entries)"}; do
     wt_path="${entry%%$'\t'*}"
     branch="${entry#*$'\t'}"
-    # wt get flattens slashes to dashes in the directory name.
+    # Slashes in a branch are dashes in the directory name.
     [[ "${wt_path:t}" == "$query" || "${wt_path:t}" == "$flat" ]] && by_name+=("$entry")
     [[ "$branch" == "$query" ]] && by_branch+=("$entry")
     __wt_entry_matches "$entry" "$query" && partial+=("$entry")
@@ -143,11 +151,51 @@ __wt_resolve() {
   elif (( $#found > 1 )); then
     echo "wt: '$query' is ambiguous, matches:" >&2
     for entry in "${found[@]}"; do
-      print -r -- "  ${${entry%%$'\t'*}:t}  [${entry#*$'\t'}]" >&2
+      print -r -- "  ${entry%%$'\t'*}  [${entry#*$'\t'}]" >&2
     done
     return 1
   fi
   print -r -- "${found[1]%%$'\t'*}"
+}
+
+# The folders in $WT_BASE that can hold worktrees of the repo with main worktree
+# $1: <repo>, and <repo>-<checksum of the path> for when another repo with the
+# same name already uses the first.
+__wt_homes() {
+  local home="${${WT_BASE:?}:A}/${1:t}"
+  print -rl -- "$home" "$home-${$(cksum <<< "$1")%% *}"
+}
+
+# Path for a new worktree named $2 of the repo with main worktree $1.
+__wt_new_dir() {
+  local -a homes
+  homes=(${(f)"$(__wt_homes "$1")"})
+  (( $#homes )) || return 1
+  local home="$homes[1]" common git_file
+  common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
+  for git_file in "$home"/*/.git(N); do
+    if [[ "$(git -C "${git_file:h}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" != "$common" ]]; then
+      home="$homes[2]"
+      break
+    fi
+  done
+
+  local dir="$home/${2//\//-}"
+  if [[ -e "$dir" ]]; then
+    echo "wt: '$dir' already exists" >&2
+    return 1
+  fi
+  print -r -- "$dir"
+}
+
+# Remove worktree $2 and force-delete its branch, from main worktree $1. A
+# third argument --force also removes modified and untracked files.
+__wt_remove() {
+  local branch
+  branch=$(git -C "$2" symbolic-ref --quiet --short HEAD)
+  git -C "$1" worktree remove ${3:+"$3"} "$2" || return 1
+  [[ -z "$branch" ]] || git -C "$1" branch -D "$branch" 2>/dev/null
+  return 0
 }
 
 # Fast-forward the current worktree onto origin/<branch>, or report divergence.
@@ -210,7 +258,8 @@ wt() {
       local name="${2:-tmp-$(date +%Y%m%d%H%M%S)}"
       local main
       main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
-      local dir="$main/.worktrees/$name"
+      local dir
+      dir=$(__wt_new_dir "$main" "$name") || return 1
 
       git worktree add -b "$name" "$dir" || return 1
       echo "→ $dir"
@@ -252,11 +301,7 @@ wt() {
       local dir
       dir=$(__wt_branch_worktree "$branch")
       if [[ -z "$dir" ]]; then
-        dir="$main/.worktrees/${branch//\//-}"
-        if [[ -e "$dir" ]]; then
-          echo "wt: '$dir' exists but is not a worktree for '$branch'"
-          return 1
-        fi
+        dir=$(__wt_new_dir "$main" "$branch") || return 1
         if (( has_local )); then
           git worktree add "$dir" "$branch" || return 1
         else
@@ -314,11 +359,11 @@ wt() {
       ;;
 
     rm)
-      local force=0
+      local force=""
       shift
       while [[ "$1" == -* ]]; do
         case "$1" in
-          -f|--force) force=1; shift ;;
+          -f|--force) force=--force; shift ;;
           *) echo "wt rm: unknown flag '$1'"; return 1 ;;
         esac
       done
@@ -331,28 +376,12 @@ wt() {
       local main
       main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
 
-      # Resolve arg → worktree path: try as path, then .worktrees/$arg, then basename match
+      # A folder counts only if it is the top of a worktree: a project folder
+      # with the name of a worktree must not select the worktree around it.
       local target=""
-      if [[ -d "$arg" ]]; then
-        target=$(cd "$arg" && git rev-parse --show-toplevel 2>/dev/null)
-      elif [[ -d "$main/.worktrees/$arg" ]]; then
-        target="$main/.worktrees/$arg"
-      else
-        local matches=()
-        local line p
-        while IFS= read -r line; do
-          p="${line%% *}"
-          [[ "${p:t}" == "$arg" ]] && matches+=("$p")
-        done < <(git worktree list)
-        if [[ ${#matches[@]} -eq 0 ]]; then
-          echo "wt: worktree '$arg' not found"
-          return 1
-        elif [[ ${#matches[@]} -gt 1 ]]; then
-          echo "wt: '$arg' is ambiguous, matches:"
-          printf '  %s\n' "${matches[@]}"
-          return 1
-        fi
-        target="${matches[1]}"
+      [[ -d "$arg" ]] && target=$(git -C "$arg" rev-parse --show-toplevel 2>/dev/null)
+      if [[ -z "$target" || "$target" != "${arg:A}" ]]; then
+        target=$(__wt_resolve --exact "$arg") || return 1
       fi
 
       if [[ "$target" == "$main" ]]; then
@@ -360,24 +389,15 @@ wt() {
         return 1
       fi
 
-      local branch
-      branch=$(git -C "$target" rev-parse --abbrev-ref HEAD 2>/dev/null)
-
-      local -a remove_args=(remove)
-      (( force )) && remove_args+=(--force)
-      remove_args+=("$target")
-      git worktree "${remove_args[@]}" || return 1
-      if [[ -n "$branch" && "$branch" != "HEAD" ]]; then
-        git branch -D "$branch" 2>/dev/null
-      fi
+      __wt_remove "$main" "$target" $force
       ;;
 
     done)
-      local force=0
+      local force=""
       shift
       while [[ "$1" == -* ]]; do
         case "$1" in
-          -f|--force) force=1; shift ;;
+          -f|--force) force=--force; shift ;;
           *) echo "wt done: unknown flag '$1'"; return 1 ;;
         esac
       done
@@ -392,23 +412,9 @@ wt() {
         return 1
       fi
 
-      local target="$root"
-      local branch
-      branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-
       cd "$main" || return 1
-
-      local -a remove_args=(remove)
-      (( force )) && remove_args+=(--force)
-      remove_args+=("$target")
-      if ! git worktree "${remove_args[@]}"; then
-        cd "$target"
-        return 1
-      fi
-      if [[ -n "$branch" && "$branch" != "HEAD" ]]; then
-        git branch -D "$branch" 2>/dev/null
-      fi
-      echo "→ done with '${target:t}', back at root"
+      __wt_remove "$main" "$root" $force || { cd "$root"; return 1 }
+      echo "→ done with '${root:t}', back at root"
       ;;
 
     clean)
@@ -428,18 +434,30 @@ wt() {
       main=$(__wt_main) || { echo "wt: not inside a git repository"; return 1 }
       git -C "$main" worktree prune
 
-      local -a dirs doomed
-      dirs=("$main"/.worktrees/*(N/))
+      # Only what wt made. Compare the parent folder, not a prefix: another tool
+      # can have a worktree deeper inside one of ours. The branch test finds
+      # older worktrees such as .worktrees/feat/x.
+      local -a homes entries dirs doomed nested
+      local entry dir
+      homes=(${(f)"$(__wt_homes "$main")"} "$main/.worktrees")
+      entries=(${(f)"$(__wt_entries)"})
+      for entry in "${entries[@]}"; do
+        dir="${entry%%$'\t'*}"
+        if (( ${homes[(Ie)${dir:h}]} )) || [[ "$dir" == "$main/.worktrees/${entry#*$'\t'}" ]]; then
+          dirs+=("$dir")
+        fi
+      done
       if (( ${#dirs} == 0 )); then
         echo "wt: no worktrees"
         return 0
       fi
 
-      local dir name branch age dirty unpushed state action limit
+      local name age dirty unpushed state action limit
       printf '%-28s %5s  %-22s %s\n' WORKTREE AGE STATE ACTION
       for dir in "${dirs[@]}"; do
         git -C "$dir" rev-parse --is-inside-work-tree &>/dev/null || continue
-        name="${dir:t}"
+        name="${dir#$main/}"
+        [[ "$name" == /* ]] && name="${dir:t}"
         age=$(__wt_age_days "$dir")
 
         dirty=0
@@ -459,8 +477,11 @@ wt() {
         fi
 
         limit=$(( dirty || unpushed ? risky_days : days ))
+        nested=(${(M)entries:#$dir/*})
         if __wt_in_use "$dir"; then
           action="keep (in use)"
+        elif (( $#nested )); then
+          action="keep (holds a worktree)"
         elif (( age >= limit )); then
           action="REMOVE"
           doomed+=("$dir")
@@ -483,14 +504,11 @@ wt() {
       fi
 
       echo
+      local removed=0
       for dir in "${doomed[@]}"; do
-        branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
-        git -C "$main" worktree remove --force "$dir" || continue
-        if [[ -n "$branch" && "$branch" != "HEAD" ]]; then
-          git -C "$main" branch -D "$branch" 2>/dev/null
-        fi
+        __wt_remove "$main" "$dir" --force && (( ++removed ))
       done
-      echo "→ removed ${#doomed} worktree(s)"
+      echo "→ removed $removed worktree(s)"
       ;;
 
     take)
@@ -560,8 +578,8 @@ wt() {
         local branch
         branch=$(git rev-parse --abbrev-ref HEAD)
         local name="${2:-$branch}"
-        local wt_dir="$main/.worktrees/$name"
-        local default_branch
+        local wt_dir default_branch
+        wt_dir=$(__wt_new_dir "$main" "$name") || return 1
         default_branch=$(__wt_default_branch)
 
         git checkout "$default_branch" || return 1
@@ -580,19 +598,14 @@ wt() {
 }
 
 # =============================================================================
-# Agent harness integration (Claude Code, Codex)
+# Agent harness integration (Codex)
 # =============================================================================
-# A worktree's git database lives in the MAIN repo at .git/worktrees/<name>,
-# outside the worktree directory itself. So when an agent is launched from
-# inside .worktrees/<name>, that worktree is its workspace root and nearly
-# every git command (plus any read of the main checkout) reaches outside it —
-# Claude Code prompts "allow access to this directory?" and Codex's sandbox
-# escalates every write to the shared git metadata for approval.
+# The git database of a worktree is in the MAIN repo at .git/worktrees/<name>,
+# outside the worktree itself. This wrapper gives Codex the main worktree as an
+# extra folder when the cwd is a *linked* worktree.
 #
-# Both CLIs take --add-dir, so these transparent wrappers detect when the cwd
-# is a *linked* worktree and pre-authorize the main worktree root, which
-# covers both .git/worktrees/<name> and the main checkout. Keep typing
-# `claude` / `codex` as usual.
+# Claude Code needs no wrapper: its sandbox lets a linked worktree commit. An
+# extra folder would open the main copy, with its .env, to the agent.
 
 # Print the main worktree root, only when cwd is inside a linked worktree.
 __wt_linked_main() {
@@ -600,25 +613,6 @@ __wt_linked_main() {
   main=$(__wt_main)
   top=$(__wt_root)
   [[ -n "$main" && -n "$top" && "$main" != "$top" ]] && echo "$main"
-}
-
-# Claude Code parses options given before a subcommand as top-level options, so
-# `claude --add-dir X mcp add --transport …` fails. Only add --add-dir when
-# starting a session. Refresh from the "Commands:" section of `claude --help`.
-# (Codex needs no such list: it accepts --add-dir before any subcommand.)
-__wt_claude_subcommands=(
-  accept-program agents attach auth auto-mode doctor gateway help import
-  install kill logs mcp plugin plugins purge respawn rm setup-token stop
-  ultrareview update upgrade
-)
-
-claude() {
-  local -a extra
-  local main
-  if (( ! ${__wt_claude_subcommands[(Ie)$1]} )); then
-    main=$(__wt_linked_main) && extra=(--add-dir "$main")
-  fi
-  command claude "${extra[@]}" "$@"
 }
 
 codex() {
@@ -634,7 +628,7 @@ codex() {
 
 # Offer linked worktrees by directory name, with the branch as description.
 # Same source as __wt_resolve, so every worktree `wt go` accepts is offered,
-# including ones outside .worktrees/ (herdr, other tools).
+# including ones that other tools made (herdr, for example).
 __wt_complete_worktrees() {
   local main entry wt_path branch
   local -a items

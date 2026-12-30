@@ -47,6 +47,13 @@ secret (token prefixes, `*TOKEN=value`, `--password value`), is not saved,
 and the shell prints a note. Values from 1Password (`$(op read op://...)`) are
 saved as normal.
 
+### Worktrees
+
+`wt` (`zsh_worktree`) makes git worktrees in `~/worktrees/<repo>/<name>`,
+outside the project, so that a sandboxed agent in the main copy cannot write in
+them. `WT_BASE` sets the base folder. Older worktrees in `<repo>/.worktrees/`
+work until you remove them. The top of the file describes all commands.
+
 ## Multiplexers: tmux and herdr
 
 Both are in use; there is no decision yet on which one stays. Keep both
