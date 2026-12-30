@@ -12,7 +12,7 @@
 
 ## Files
 
-- Work only in the code folders. Do not read, move, change or delete personal files. Tests use files that you make, never real personal files. Exception: the user asks for it.
+- Stay in your own project. Do not read, move, change or delete anything outside it: other projects, work folders, personal files. Exception: I ask for it, or your instructions give you that folder. Tests use files that you make.
 
 ## Secrets
 
