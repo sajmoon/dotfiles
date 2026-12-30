@@ -112,30 +112,24 @@ version needs `herdr server stop`, which ends all pane processes.
 
 ## Claude Code sandbox
 
-`claude/settings.json` turns on the sandbox of Claude Code for all projects. It
-is an allow list: an agent can write and delete only in the folder where it
-starts, in the git data of that repo, in its temporary folder (`$TMPDIR`) and in
-the tool caches in `sandbox.filesystem.allowWrite`. All other folders are
-read-only for shell commands. `blockWritesOutsideWorkingDirectories` gives the
-Write and Edit tools the same rule.
+**Why.** A coding agent needs only its own project. A mistake, such as `rm -rf`
+on a wrong path or a test on real files, must not reach other projects or
+personal files. A secret that an agent reads goes to the model provider. The
+sandbox protects against mistakes, not against an attack.
 
-- A command that fails in the sandbox cannot run again outside it
-  (`allowUnsandboxedCommands: false`). If the sandbox cannot start, Claude Code
-  does not start (`failIfUnavailable: true`).
-- `excludedCommands` run outside the sandbox: they need the network sign-in, a
-  socket or a Windows program. Do not add a command that can delete files, such
-  as `docker *`.
-- A tool needs one more cache folder: add it to `allowWrite`, not a full parent
-  folder. The folder must exist before the session starts.
-- A project needs Docker or Windows programs: add an `excludedCommands` entry
-  in the `.claude/settings.json` of that project.
-- The sandbox does not protect the project folder itself or the `.git` folder
-  that all worktrees of a repo share. Push often.
-- It does not limit what an agent reads, and MCP servers and hooks run outside
-  it.
-- While a command runs, the sandbox shows empty device files such as `.bashrc`
-  in the project folder. `gitignore_global` hides them; without that,
-  `git add -A` fails.
+**Rules**
+
+- An agent needs one more folder: `claude --add-dir=<folder>`. Do not turn off
+  the sandbox for that.
+- An exception for one project goes in the `.claude/settings.json` of that
+  project, not here.
+- Never put a command that can delete files in `excludedCommands`.
+- A tool needs its cache: allow the cache folder, not its parent. A parent can
+  hold programs that run later outside the sandbox.
+- Push often. The sandbox does not protect the project itself or its `.git`.
+
+**Limits.** Hooks, MCP servers and `excludedCommands` run outside the sandbox.
+Reads are not limited.
 
 ## Agent skills
 
