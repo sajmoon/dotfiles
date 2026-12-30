@@ -120,16 +120,26 @@ sandbox protects against mistakes, not against an attack.
 **Rules**
 
 - An agent needs one more folder: `claude --add-dir=<folder>`. Do not turn off
-  the sandbox for that.
+  the sandbox for that. Only if it is not sufficient: `claude-nosandbox`, which
+  opens all folders.
 - An exception for one project goes in the `.claude/settings.json` of that
   project, not here.
 - Never put a command that can delete files in `excludedCommands`.
 - A tool needs its cache: allow the cache folder, not its parent. A parent can
   hold programs that run later outside the sandbox.
+- An app or a test needs its `.env`: put its exact command, such as
+  `npm run dev`, in `excludedCommands` of that project. The agent itself cannot
+  read `.env` and `.dev.vars` files; example files stay open.
+- A command needs a value from 1Password: `op run`. `op read` is refused, because
+  it prints the value.
+- A bot reads other projects: list them in `additionalDirectories` in the
+  untracked `.claude/settings.local.json` of the bot. Its folder must be a git
+  repo. Repeat the `.env` rules for each project there.
 - Push often. The sandbox does not protect the project itself or its `.git`.
 
 **Limits.** Hooks, MCP servers and `excludedCommands` run outside the sandbox.
-Reads are not limited.
+Shell commands can read `/tmp`. In a folder that you open with `--add-dir`, a
+program can read `.env` files.
 
 ## Agent skills
 
