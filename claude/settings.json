@@ -79,6 +79,8 @@
       "Read(**/.dev.vars.[a-df-zA-DF-Z0-9_-]*)",
       "Read(**/.dev.vars.e[a-wyz]*)",
       "Read(**/.dev.vars.ex[b-z]*)",
+      "Read(**/.envrc)",
+      "Read(**/.envrc.[a-df-zA-DF-Z0-9_-]*)",
       "Bash(gh auth token *)",
       "Bash(gh auth status *--show-token*)",
       "Bash(op read *)"
@@ -118,10 +120,34 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$HOME/.claude/hooks/merge-reminder.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   },
   "worktree": {
     "baseRef": "fresh"
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "humanizer@humanizer": true
+  },
+  "extraKnownMarketplaces": {
+    "humanizer": {
+      "source": {
+        "source": "github",
+        "repo": "blader/humanizer"
+      }
+    }
   },
   "effortLevel": "medium",
   "skipWorkflowUsageWarning": true,
@@ -129,12 +155,18 @@
   "verbose": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
+  "outputStyle": "STE100",
+  "cleanupPeriodDays": 365,
   "sandbox": {
     "enabled": true,
     "failIfUnavailable": true,
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,
     "excludedCommands": [
+      "git fetch",
+      "git fetch *",
+      "git pull",
+      "git pull *",
       "git push",
       "git push *",
       "gh *",
@@ -142,6 +174,7 @@
       "op run *"
     ],
     "network": {
+      "allowAllUnixSockets": true,
       "allowedDomains": [
         "github.com",
         "api.github.com",
@@ -152,6 +185,12 @@
       ]
     },
     "filesystem": {
+      "denyRead": [
+        "/run",
+        "/mnt/wslg",
+        "/tmp/.X11-unix",
+        "~/.orca/daemon"
+      ],
       "allowWrite": [
         "~/.npm",
         "~/.bun/install/cache",
@@ -170,22 +209,20 @@
         "~/.local/bin",
         "~/.local/share/pnpm",
         "~/Library/pnpm",
-        "~/.npm",
-        "~/.bun",
-        "~/.cargo",
+        "~/.bun/bin",
+        "~/.cargo/bin",
         "~/.rustup",
-        "~/.hex",
         "~/.mix",
         "~/.cache/ms-playwright",
-        "~/Library/Caches/ms-playwright"
+        "~/Library/Caches/ms-playwright",
+        "~/.orca/cli/bin",
+        "~/.orca-remote",
+        "~/.orca/orca-runtime.json",
+        "~/.orca/*.sock"
       ]
     },
     "credentials": {
       "files": [
-        {
-          "path": "~/.cargo/credentials.toml",
-          "mode": "deny"
-        },
         {
           "path": "~/.hex/hex.config",
           "mode": "deny"

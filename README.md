@@ -47,6 +47,13 @@ secret (token prefixes, `*TOKEN=value`, `--password value`), is not saved,
 and the shell prints a note. Values from 1Password (`$(op read op://...)`) are
 saved as normal.
 
+### Worktrees
+
+`wt` (`zsh_worktree`) makes git worktrees in `~/worktrees/<repo>/<name>`,
+outside the project, so that a sandboxed agent in the main copy cannot write in
+them. `WT_BASE` sets the base folder. Older worktrees in `<repo>/.worktrees/`
+work until you remove them. The top of the file describes all commands.
+
 ## Multiplexers: tmux and herdr
 
 Both are in use; there is no decision yet on which one stays. Keep both
@@ -119,6 +126,12 @@ sandbox protects against mistakes, not against an attack.
 
 **Rules**
 
+- An agent reads its project and the tool folders in `allowRead`, nothing else.
+  Add a folder there only if a tool fails without it, and never a folder that
+  holds a sign-in file.
+- `gh`, `git push` and `orca` use a sign-in or a socket. Run them as plain
+  commands: with a pipe, a variable or `$(...)` they run in the sandbox, where
+  `gh` has no sign-in. Use `gh --jq` in place of a pipe.
 - An agent needs one more folder: `claude --add-dir=<folder>`. Do not turn off
   the sandbox for that. Only if it is not sufficient: `claude-nosandbox`, which
   opens all folders.
@@ -129,7 +142,7 @@ sandbox protects against mistakes, not against an attack.
   hold programs that run later outside the sandbox.
 - An app or a test needs its `.env`: put its exact command, such as
   `npm run dev`, in `excludedCommands` of that project. The agent itself cannot
-  read `.env` and `.dev.vars` files; example files stay open.
+  read `.env`, `.envrc` and `.dev.vars` files; example files stay open.
 - A command needs a value from 1Password: `op run`. `op read` is refused, because
   it prints the value.
 - A bot reads other projects: list them in `additionalDirectories` in the
@@ -139,7 +152,8 @@ sandbox protects against mistakes, not against an attack.
 
 **Limits.** Hooks, MCP servers and `excludedCommands` run outside the sandbox.
 Shell commands can read `/tmp`. In a folder that you open with `--add-dir`, a
-program can read `.env` files.
+program can read `.env` files. `denyRead` closes the folders that hold local
+sockets on Linux. A socket in another folder that is open for reads is open too.
 
 ## Agent skills
 
