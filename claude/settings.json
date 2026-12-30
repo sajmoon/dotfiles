@@ -216,7 +216,8 @@
         "~/.cache/ms-playwright",
         "~/Library/Caches/ms-playwright",
         "~/.orca/cli/bin",
-        "~/.orca-remote",
+        "~/.orca-remote/runtimes",
+        "~/.orca-remote/orcad-*/out",
         "~/.orca/orca-runtime.json",
         "~/.orca/*.sock"
       ]
