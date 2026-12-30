@@ -598,19 +598,14 @@ wt() {
 }
 
 # =============================================================================
-# Agent harness integration (Claude Code, Codex)
+# Agent harness integration (Codex)
 # =============================================================================
-# A worktree's git database lives in the MAIN repo at .git/worktrees/<name>,
-# outside the worktree directory itself. So when an agent is launched from
-# inside a linked worktree, that worktree is its workspace root and nearly
-# every git command (plus any read of the main checkout) reaches outside it —
-# Claude Code prompts "allow access to this directory?" and Codex's sandbox
-# escalates every write to the shared git metadata for approval.
+# The git database of a worktree is in the MAIN repo at .git/worktrees/<name>,
+# outside the worktree itself. This wrapper gives Codex the main worktree as an
+# extra folder when the cwd is a *linked* worktree.
 #
-# Both CLIs take --add-dir, so these transparent wrappers detect when the cwd
-# is a *linked* worktree and pre-authorize the main worktree root, which
-# covers both .git/worktrees/<name> and the main checkout. Keep typing
-# `claude` / `codex` as usual.
+# Claude Code needs no wrapper: its sandbox lets a linked worktree commit. An
+# extra folder would open the main copy, with its .env, to the agent.
 
 # Print the main worktree root, only when cwd is inside a linked worktree.
 __wt_linked_main() {
@@ -618,25 +613,6 @@ __wt_linked_main() {
   main=$(__wt_main)
   top=$(__wt_root)
   [[ -n "$main" && -n "$top" && "$main" != "$top" ]] && echo "$main"
-}
-
-# Claude Code parses options given before a subcommand as top-level options, so
-# `claude --add-dir X mcp add --transport …` fails. Only add --add-dir when
-# starting a session. Refresh from the "Commands:" section of `claude --help`.
-# (Codex needs no such list: it accepts --add-dir before any subcommand.)
-__wt_claude_subcommands=(
-  accept-program agents attach auth auto-mode doctor gateway help import
-  install kill logs mcp plugin plugins purge respawn rm setup-token stop
-  ultrareview update upgrade
-)
-
-claude() {
-  local -a extra
-  local main
-  if (( ! ${__wt_claude_subcommands[(Ie)$1]} )); then
-    main=$(__wt_linked_main) && extra=(--add-dir "$main")
-  fi
-  command claude "${extra[@]}" "$@"
 }
 
 codex() {
