@@ -56,11 +56,12 @@
 
 # Strips machine-local state from the dotfiles repo's claude/settings.json
 # (see its .gitattributes): the model pin Claude Code writes; autoMode,
-# whose environment notes name private projects; and hooks that herdr
-# installs per machine with an absolute path (herdr-*.sh).
+# whose environment notes name private projects; and the hooks and status
+# line that herdr (herdr-*.sh) and Orca (~/.orca/agent-hooks) install per
+# machine.
 [filter "claude-settings"]
   required = true
-  clean = jq 'del(.model, .autoMode) | if .hooks then .hooks |= (map_values(map(.hooks |= map(select(.command | test(\"/herdr-[^/]*\\\\.sh\") | not))) | map(select(.hooks | length > 0))) | with_entries(select(.value | length > 0))) | if .hooks == {} then del(.hooks) else . end else . end'
+  clean = jq 'del(.model, .autoMode) | if ((.statusLine.command? // \"\") | contains(\"/.orca/agent-hooks/\")) then del(.statusLine) else . end | if .hooks then .hooks |= (map_values(map(.hooks |= map(select(.command | test(\"/herdr-[^/]*\\\\.sh|/\\\\.orca/agent-hooks/\") | not))) | map(select(.hooks | length > 0))) | with_entries(select(.value | length > 0))) | if .hooks == {} then del(.hooks) else . end else . end'
   smudge = cat
 
 # Pi writes machine-local changelog and transcript display state.
