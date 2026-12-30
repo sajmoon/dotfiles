@@ -172,9 +172,10 @@ sandbox protects against mistakes, not against an attack.
 - An agent reads its project and the tool folders in `allowRead`, nothing else.
   Add a folder there only if a tool fails without it, and never a folder that
   holds a sign-in file.
-- `gh`, `git push` and `orca` use a sign-in or a socket. Run them as plain
-  commands: with a pipe, a variable or `$(...)` they run in the sandbox, where
-  `gh` has no sign-in. Use `gh --jq` in place of a pipe.
+- `gh`, `git fetch`, `git pull`, `git push`, `op run` and `orca` use a sign-in
+  or a socket. Run them as plain commands, or they run in the sandbox without
+  it. `claude/rules/sandbox.md` tells agents how; rcup links it into
+  `~/.claude/rules/`.
 - An agent needs one more folder: `claude --add-dir=<folder>`.
 - An agent needs all folders: `claude --add-dir=/`. Then it can read, change and
   delete files everywhere, also most sign-in files. Closed stay `.env` files for
