@@ -56,6 +56,9 @@ linked; after that a plain `rcup` works.
     Ubuntu package is too old). Enables fzf-tab, Ctrl-R, Ctrl-T and Alt-C.
   - [starship](https://starship.rs) for the prompt.
   - [zoxide](https://github.com/ajeetdsouza/zoxide) for `z`.
+- **For nvim:** Neovim 0.11 or newer (release tarball; the Ubuntu package is too
+  old), and `go` 1.25 or newer on `PATH`, which builds cursortab.nvim. Sign in
+  to Copilot one time with `:LspCopilotSignIn`.
 
 ## zsh
 

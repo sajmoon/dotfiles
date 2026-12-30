@@ -6,9 +6,9 @@ end
 local luasnip = require('luasnip')
 local lspkind = require('lspkind')
 
--- Supermaven's inline suggestion, accepted from the <Tab> mapping below.
+-- cursortab's suggestion, accepted from the <Tab> and <S-Tab> mappings below.
 -- Guarded so completion still loads if the plugin is absent.
-local ok_sm, supermaven = pcall(require, "supermaven-nvim.completion_preview")
+local ok_ct, cursortab = pcall(require, "cursortab")
 
 vim.opt.completeopt = "menu,menuone,noselect"
 
@@ -47,11 +47,11 @@ cmp.setup({
     ['<CR>'] = cmp.mapping.confirm({
       select = true,
     }),
-    -- Tab, in priority order: accept Supermaven's inline suggestion → pick the
-    -- next cmp item → jump to the next snippet placeholder → plain <Tab>.
+    -- Tab, in priority order: accept cursortab's suggestion → pick the next
+    -- cmp item → jump to the next snippet placeholder → plain <Tab>.
     ['<Tab>'] = cmp.mapping(function(fallback)
-      if ok_sm and supermaven.has_suggestion and supermaven.has_suggestion() then
-        supermaven.on_accept_suggestion()
+      if ok_ct and cursortab.accept() then
+        return
       elseif cmp.visible() then
         cmp.select_next_item()
       elseif luasnip.expand_or_jumpable() then
@@ -60,8 +60,11 @@ cmp.setup({
         fallback()
       end
     end, { 'i', 's' }),
+    -- Shift-Tab: accept only the next word or line of the suggestion, else go back.
     ['<S-Tab>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
+      if ok_ct and cursortab.partial_accept() then
+        return
+      elseif cmp.visible() then
         cmp.select_prev_item()
       elseif luasnip.jumpable(-1) then
         luasnip.jump(-1)

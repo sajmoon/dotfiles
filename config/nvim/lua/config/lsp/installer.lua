@@ -1,8 +1,36 @@
 local M = {}
 
+-- Files that Copilot must never see: it can send text of open files to GitHub.
+local secret_files = {
+  "^%.env", "^%.dev%.vars", "%.pem$", "%.key$", "^id_", "^credentials", "^%.netrc$", "^%.npmrc$",
+}
+
+local function is_secret(path)
+  local name = vim.fs.basename(path)
+  for _, pattern in ipairs(secret_files) do
+    if name:match(pattern) then return true end
+  end
+  return false
+end
+
+-- Not a normal language server: it only feeds cursortab.nvim.
+local function setup_copilot()
+  vim.lsp.config("copilot", {
+    -- Without a call to on_dir, the server does not attach to the buffer.
+    root_dir = function(bufnr, on_dir)
+      local path = vim.api.nvim_buf_get_name(bufnr)
+      if path == "" or is_secret(path) then return end
+      on_dir(vim.fs.root(bufnr, ".git") or vim.fs.dirname(path))
+    end,
+  })
+end
+
 function M.setup(opts)
   local lsp_zero = require('lsp-zero')
   lsp_zero.on_attach(function(client, bufnr)
+    -- Copilot attaches to every file and has no hover, definitions etc.
+    if client.name == "copilot" then return end
+
     -- Custom leader-based bindings (more discoverable than default gr* mappings)
     vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, {buffer = bufnr, desc = "Code actions"})
     vim.keymap.set('n', '<leader>cL', vim.lsp.codelens.run, {buffer = bufnr, desc = "CodeLens action"})
@@ -28,6 +56,7 @@ function M.setup(opts)
   end)
 
   require('mason').setup({})
+  setup_copilot()
 
   require('mason-lspconfig').setup({
     ensure_installed = {
@@ -47,11 +76,16 @@ function M.setup(opts)
 
       -- Documentation
       "marksman",        -- Markdown
+
+      -- Next edit completion (cursortab.nvim)
+      "copilot",
     },
     handlers = {
       function(server_name)
         require('lspconfig')[server_name].setup({})
       end,
+      -- Has only the vim.lsp.config form, not the lspconfig[name].setup one.
+      ["copilot"] = function() vim.lsp.enable("copilot") end,
       -- TypeScript/JavaScript: complete a called function with its argument
       -- placeholders (foo(arg1, arg2), tab through them). Needs snippet-capable
       -- capabilities so tsserver actually returns the call as a snippet.

@@ -116,17 +116,17 @@ require("lazy").setup({
     }
   },
 
-  -- Supermaven: AI inline (ghost-text) completion. Acceptance is wired into
-  -- the <Tab> mapping in completion.lua, so disable_keymaps stops it grabbing
-  -- Tab itself. Run :SupermavenUseFree once to activate the free tier.
-  -- NOTE: Supermaven was acquired by Cursor and is being sunset (free Neovim
-  -- inference continues for now). Stopgap — the <Tab> chain is engine-agnostic,
-  -- so swapping in Copilot / minuet-ai later is a one-plugin change.
-  { "supermaven-inc/supermaven-nvim",
-    event = "InsertEnter",
+  -- cursortab: next edit completion, from GitHub Copilot through its language
+  -- server (config/lsp/installer.lua). Sign in once with :LspCopilotSignIn.
+  -- cmp takes over <Tab> in insert mode, so completion.lua calls accept()
+  -- there; cursortab's own <Tab> serves normal mode.
+  -- The build needs Go 1.25+ on PATH (see README "Requirements").
+  { "cursortab/cursortab.nvim",
+    lazy = false,
+    build = "cd server && go build",
     config = function()
-      require("supermaven-nvim").setup({
-        disable_keymaps = true,
+      require("cursortab").setup({
+        provider = { type = "copilot" },
       })
     end,
   },
