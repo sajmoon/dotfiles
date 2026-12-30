@@ -25,3 +25,16 @@ tsconfig.tsbuildinfo
 .claude/
 .worktrees/
 .playwright-mcp/
+
+# Claude Code's sandbox shows these as empty device files in the top folder of
+# a project while a command runs. Without this, `git add -A` fails there.
+# To commit a real one, use `git add -f`.
+/.bash_profile
+/.bashrc
+/.gitconfig
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc

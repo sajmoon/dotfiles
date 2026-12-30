@@ -65,7 +65,8 @@
       "mcp__claude_ai_Linear__get_project",
       "mcp__claude_ai_Linear__list_comments"
     ],
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "blockWritesOutsideWorkingDirectories": true
   },
   "hooks": {
     "Stop": [
@@ -111,5 +112,34 @@
   "theme": "auto",
   "verbose": false,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "git push",
+      "git push *",
+      "gh *",
+      "orca *",
+      "op *"
+    ],
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "registry.npmjs.org",
+        "crates.io",
+        "*.crates.io"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.npm",
+        "~/.bun/install/cache",
+        "~/.cargo/registry",
+        "~/.cargo/git"
+      ]
+    }
+  }
 }

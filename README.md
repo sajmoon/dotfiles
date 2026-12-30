@@ -25,6 +25,9 @@ linked; after that a plain `rcup` works.
   changes in every repo for secrets; the repo's own `.git/hooks` still run
   after it. Without gitleaks, commits only warn. Skip once with
   `SKIP_GITLEAKS=1`.
+- **bubblewrap and socat** on Linux and WSL2: `sudo apt install bubblewrap socat`.
+  Claude Code does not start without them (see "Claude Code sandbox"). macOS
+  needs no package.
 - **zsh tools** in `~/.local/bin` (or brew on macOS). `zshrc` skips each one
   that is missing:
   - [fzf](https://github.com/junegunn/fzf) 0.48 or newer (release binary; the
@@ -106,6 +109,33 @@ version needs `herdr server stop`, which ends all pane processes.
 - Gotcha: rcm's `EXCLUDES` matches basenames, so excluding the top-level
   `AGENTS.md` also excludes any nested file with that name — that's why the
   codex/opencode links live in the hook instead of being rcup-managed files.
+
+## Claude Code sandbox
+
+`claude/settings.json` turns on the sandbox of Claude Code for all projects. It
+is an allow list: an agent can write and delete only in the folder where it
+starts, in the git data of that repo, in its temporary folder (`$TMPDIR`) and in
+the tool caches in `sandbox.filesystem.allowWrite`. All other folders are
+read-only for shell commands. `blockWritesOutsideWorkingDirectories` gives the
+Write and Edit tools the same rule.
+
+- A command that fails in the sandbox cannot run again outside it
+  (`allowUnsandboxedCommands: false`). If the sandbox cannot start, Claude Code
+  does not start (`failIfUnavailable: true`).
+- `excludedCommands` run outside the sandbox: they need the network sign-in, a
+  socket or a Windows program. Do not add a command that can delete files, such
+  as `docker *`.
+- A tool needs one more cache folder: add it to `allowWrite`, not a full parent
+  folder. The folder must exist before the session starts.
+- A project needs Docker or Windows programs: add an `excludedCommands` entry
+  in the `.claude/settings.json` of that project.
+- The sandbox does not protect the project folder itself or the `.git` folder
+  that all worktrees of a repo share. Push often.
+- It does not limit what an agent reads, and MCP servers and hooks run outside
+  it.
+- While a command runs, the sandbox shows empty device files such as `.bashrc`
+  in the project folder. `gitignore_global` hides them; without that,
+  `git add -A` fails.
 
 ## Agent skills
 
